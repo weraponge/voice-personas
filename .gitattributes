@@ -1,0 +1,4 @@
+# Keep text files consistent, and keep the Windows start files runnable after a download.
+* text=auto
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+  <!-- The sample artist's profile picture. An original illustration made for this app. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b1a57"/>
+      <stop offset=".55" stop-color="#6a2c86"/>
+      <stop offset="1" stop-color="#ff7aa8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#ffd1ec" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd1ec" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb1dc"/>
+      <stop offset="1" stop-color="#f06fb4"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#26306e"/>
+      <stop offset="1" stop-color="#141a44"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="800" fill="url(#sky)"/>
+  <circle cx="120" cy="130" r="150" fill="#8f7bff" opacity=".22"/>
+  <circle cx="560" cy="640" r="210" fill="#ffd27a" opacity=".16"/>
+  <rect width="640" height="800" fill="url(#glow)"/>
+
+  <!-- hair behind the head -->
+  <path d="M168 420C140 236 236 118 320 118s180 118 152 302l14 150c-44 34-92 22-104-22H258c-12 44-60 56-104 22z" fill="url(#hair)"/>
+
+  <!-- neck and shoulders -->
+  <path d="M276 500h88v96c0 30-88 30-88 0z" fill="#f2c3a6"/>
+  <path d="M96 800c0-132 104-206 224-206s224 74 224 206z" fill="url(#jacket)"/>
+  <path d="M262 598l58 84 58-84c-36-12-80-12-116 0z" fill="#fff6fb"/>
+  <path d="M238 606l82 118-58 40zM402 606l-82 118 58 40z" fill="#3a47a0"/>
+  <circle cx="470" cy="706" r="13" fill="#ffd27a"/>
+
+  <!-- face -->
+  <ellipse cx="320" cy="382" rx="120" ry="140" fill="#f9d6bf"/>
+  <ellipse cx="246" cy="430" rx="24" ry="15" fill="#ff8fa6" opacity=".5"/>
+  <ellipse cx="394" cy="430" rx="24" ry="15" fill="#ff8fa6" opacity=".5"/>
+  <g fill="none" stroke="#3a2146" stroke-width="8" stroke-linecap="round">
+    <path d="M254 392q22-22 44 0"/>
+    <path d="M342 392q22-22 44 0"/>
+  </g>
+  <path d="M290 448q30 28 60 0" fill="none" stroke="#c9486c" stroke-width="8" stroke-linecap="round"/>
+  <path d="M320 408q6 8-2 14" fill="none" stroke="#e3a78d" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- fringe -->
+  <path d="M198 352c0-112 64-168 126-168 70 0 124 62 120 170-34-40-60-72-88-96-26 46-88 82-158 94z" fill="url(#hair)"/>
+  <path d="M356 258c-26 46-88 82-158 94" fill="none" stroke="#e05aa2" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+
+  <!-- headphones -->
+  <path d="M190 392C176 156 464 156 450 392" fill="none" stroke="#8be9ff" stroke-width="20" stroke-linecap="round"/>
+  <rect x="160" y="356" width="52" height="104" rx="24" fill="#8be9ff"/>
+  <rect x="428" y="356" width="52" height="104" rx="24" fill="#8be9ff"/>
+  <rect x="172" y="376" width="16" height="64" rx="8" fill="#3fb6d6"/>
+  <rect x="452" y="376" width="16" height="64" rx="8" fill="#3fb6d6"/>
+
+  <!-- sparkles -->
+  <g fill="#fff">
+    <path d="M532 150l8 22 22 8-22 8-8 22-8-22-22-8 22-8z" opacity=".95"/>
+    <path d="M96 560l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" opacity=".8"/>
+    <path d="M560 330l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" opacity=".7"/>
+  </g>
+</svg>
