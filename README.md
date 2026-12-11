@@ -10,7 +10,10 @@ with them by voice over Gemini Live. Three roles so far:
 - **Artist**: a virtual performer worked out from a picture and a written profile, who talks with
   you like a friend.
 
-More roles are planned on the same engine: a teacher, a memory helper.
+More roles are planned on the same engine: a teacher, a memory helper, and a story partner for
+role-play drama. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Want to help build it? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Start it
 
@@ -103,8 +106,20 @@ Instead of a schedule it keeps a small journal.
 | `js/live.js`, `js/audio.js`, `js/key.js` | The Gemini Live voice engine (unchanged) |
 | `test/fake-live.js` | A simulated Google for testing without a key. Never put it online. |
 
-To add a role, write a file like `js/secretary.js` or `js/companion.js` that ends with `VA.roles.add({...})`, add its
-words to `js/text.js` (keys ending in the role's id), and load it in `index.html` after `persona.js`.
+## For developers
+
+| Document | What it covers |
+| :-- | :-- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Ground rules and what to check before a pull request |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | What each file does, what is stored, and how a call runs from click to goodbye |
+| [docs/ADDING-A-ROLE.md](docs/ADDING-A-ROLE.md) | Step by step: a new role in one file, with a working skeleton |
+| [docs/TESTING.md](docs/TESTING.md) | Testing without a key against a simulated Google, with recipes |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What is built, the next roles (story partner, teacher, memory helper), and where help is wanted |
+| [docs/engine/](docs/engine/) | The voice engine's API, and notes on Google's Live API as observed |
+
+In short: a role is one file like `js/secretary.js` or `js/companion.js` that ends with
+`VA.roles.add({...})`, plus its words in `js/text.js` (keys ending in the role's id) and one
+script tag in `index.html` after `persona.js`.
 
 ## What has been tested
 
