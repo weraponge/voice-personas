@@ -1,6 +1,9 @@
 /*
  * The notebook a character keeps for the user: notes, to-dos and a schedule.
  * (What a character knows about the user as a person is in its "memories".)
+ * A role decides which parts it uses and what it calls them: a secretary keeps
+ * all three, a companion keeps the to-dos as "things to ask about" and the
+ * notes as "moments".
  *
  * Every function works on a character record and changes it in place. Saving
  * the record is the caller's job (see store.js). Nothing here touches the
@@ -351,6 +354,26 @@
     return { ok: true, changed: true, kind: kind, verb: 'removed', item: item };
   }
 
+  /**
+   * Remove one open to-do or one note, found by its code ("t3", "[n5]") or by
+   * words in it. Several fitting entries are "unclear", with matches as
+   * { kind, item }.
+   */
+  function drop(char, ref) {
+    const b = of(char);
+    const raw = clean(ref, 200).replace(/^\[|\]$/g, '');
+    if (!raw) return { ok: false, why: 'empty' };
+    const id = raw.toLowerCase();
+    if (b.tasks.some((x) => x.id === id)) return remove(char, 'task', id);
+    if (b.notes.some((n) => n.id === id)) return remove(char, 'note', id);
+    const q = norm(raw);
+    const hits = [];
+    b.tasks.forEach((x) => { if (!x.done && norm(x.title).indexOf(q) !== -1) hits.push({ kind: 'task', item: x }); });
+    b.notes.forEach((n) => { if (norm(n.text).indexOf(q) !== -1) hits.push({ kind: 'note', item: n }); });
+    if (hits.length === 1) return remove(char, hits[0].kind, hits[0].item.id);
+    return hits.length ? { ok: false, why: 'unclear', matches: hits.slice(0, 5) } : { ok: false, why: 'not_found' };
+  }
+
   function setDone(char, id, done) {
     const item = of(char).tasks.find((x) => x.id === id);
     if (!item) return { ok: false, why: 'not_found' };
@@ -373,6 +396,7 @@
     todayOf: todayOf,
     put: put,
     remove: remove,
+    drop: drop,
     setDone: setDone,
     byWhen: byWhen,
     byDue: byDue,

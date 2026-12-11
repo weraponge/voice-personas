@@ -41,6 +41,7 @@
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4l-6 4V5a1 1 0 0 1 1-1z"/></symbol>
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3.5 13h17"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5v2.5M12.5 3.5v2.5"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7l1.8 1.8L9 5.5M4 16l1.8 1.8L9 14.5M12.5 7.5H20M12.5 16.5H20"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v10l-5 5H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 20v-4a1 1 0 0 1 1-1h4M8.5 9h7M8.5 12.5h4"/></symbol>
@@ -72,14 +73,14 @@
           <div class="hero-copy">
             <p class="kicker" data-t="home.kicker">Voices with a character, a memory and a job</p>
             <h1 id="homeTitle" data-t="home.title">AI characters who talk with you, and remember</h1>
-            <p class="lead" data-t="home.lead">Set up a secretary who keeps your notes, to-dos and schedule, or an artist who talks with you like a friend.</p>
+            <p class="lead" data-t="home.lead">A secretary who keeps your notes and schedule. A companion who listens and asks how it went. An artist who talks with you like a friend.</p>
             <div class="row">
               <button class="btn primary big" id="btnNew" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="home.new">New character</span></button>
               <button class="btn big" id="btnSample" type="button" data-t="home.sample">Try a sample secretary</button>
             </div>
-            <button class="link" id="btnSample2" type="button" data-t="home.sample2">or try a sample artist</button>
+            <p class="also"><span data-t="home.orTry">Or try</span> <button class="link" id="btnSample2" type="button" data-t="home.sample2">a sample companion</button> <span aria-hidden="true">·</span> <button class="link" id="btnSample3" type="button" data-t="home.sample3">a sample artist</button></p>
             <ol class="how">
-              <li><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg><div><b data-t="home.how1">Pick a role</b><span data-t="home.how1d">Secretary or artist, more to come</span></div></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg><div><b data-t="home.how1">Pick a role</b><span data-t="home.how1d">Secretary, companion or artist</span></div></li>
               <li><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><div><b data-t="home.how2">Character and voice</b><span data-t="home.how2d">Worked out for you</span></div></li>
               <li><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><div><b data-t="home.how3">A real conversation</b><span data-t="home.how3d">By voice, in your language</span></div></li>
             </ol>
@@ -87,6 +88,7 @@
           <div class="hero-art" aria-hidden="true">
             <div class="posters">
               <div class="poster back"><img src="img/sample-artist.svg" alt="" width="320" height="400"></div>
+              <div class="poster back right"><img src="img/sample-companion.svg" alt="" width="320" height="400"></div>
               <div class="poster">
                 <img src="img/sample-secretary.svg" alt="" width="320" height="400">
                 <div class="poster-tag">
@@ -123,7 +125,7 @@
         <div class="role-pick" role="group" aria-labelledby="rolePickLabel">
           <p class="label" id="rolePickLabel" data-t="role.pick">What will they be for you?</p>
           <div class="role-opts" id="roleOpts"></div>
-          <p class="fine" data-t="role.soon">More roles are on the way: a companion, a teacher, a memory helper.</p>
+          <p class="fine" data-t="role.soon">More roles are on the way: a teacher, a memory helper.</p>
         </div>
         <p class="lead" id="createLead" data-t="create.lead.secretary">Say what kind of secretary you want, or leave everything empty and get a good one.</p>
 
@@ -219,9 +221,9 @@
               <p class="notice" id="aNotice" hidden></p>
             </header>
 
-            <!-- The notebook, for roles that keep one (notebook-ui.js) -->
+            <!-- The notebook, for roles that keep one. The role decides which boxes show and what they are called (notebook-ui.js). -->
             <div class="book" id="book" hidden>
-              <section class="box today-box" aria-labelledby="todayTitle">
+              <section class="box today-box" id="todayBox" aria-labelledby="todayTitle">
                 <div class="box-head">
                   <h2 id="todayTitle"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span data-t="book.today">Today</span></h2>
                   <span class="box-date" id="todayDate"></span>
@@ -230,7 +232,7 @@
                 <ul class="rows" id="todayList"></ul>
               </section>
 
-              <section class="box" aria-labelledby="scheduleTitle">
+              <section class="box" id="scheduleBox" aria-labelledby="scheduleTitle">
                 <div class="box-head">
                   <h2 id="scheduleTitle"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span data-t="book.schedule">Schedule</span></h2>
                   <button class="btn small" id="btnAddEvent" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
@@ -241,9 +243,9 @@
                 <div class="days past" id="earlierList" hidden></div>
               </section>
 
-              <section class="box" aria-labelledby="tasksTitle">
+              <section class="box" id="tasksBox" aria-labelledby="tasksTitle">
                 <div class="box-head">
-                  <h2 id="tasksTitle"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span data-t="book.tasks">To-dos</span></h2>
+                  <h2 id="tasksTitle"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span id="tasksLabel" data-t="book.tasks">To-dos</span></h2>
                   <button class="btn small" id="btnAddTask" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
                 </div>
                 <p class="muted" id="tasksEmpty"></p>
@@ -252,9 +254,9 @@
                 <ul class="rows past" id="doneList" hidden></ul>
               </section>
 
-              <section class="box" aria-labelledby="notesTitle">
+              <section class="box" id="notesBox" aria-labelledby="notesTitle">
                 <div class="box-head">
-                  <h2 id="notesTitle"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg><span data-t="book.notes">Notes</span></h2>
+                  <h2 id="notesTitle"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg><span id="notesLabel" data-t="book.notes">Notes</span></h2>
                   <button class="btn small" id="btnAddNote" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
                 </div>
                 <p class="muted" id="notesEmpty"></p>
@@ -314,7 +316,7 @@
             <div class="row sheet-actions" id="sheetActions">
               <button class="btn" id="btnEdit" type="button"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg><span data-t="artist.edit">Edit</span></button>
               <button class="btn" id="btnReread" type="button"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="artist.reread">Read the profile again</span></button>
-              <button class="btn" id="btnBookSave" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-t="book.save">Save the notebook as a file</span></button>
+              <button class="btn" id="btnBookSave" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span id="bookSaveLabel" data-t="book.save">Save the notebook as a file</span></button>
               <button class="btn quiet danger" id="btnDelete" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="artist.delete">Delete</span></button>
             </div>
           </div>
@@ -504,6 +506,7 @@
   <script src="js/voices.js"></script>
   <script src="js/persona.js"></script>
   <script src="js/secretary.js"></script>
+  <script src="js/companion.js"></script>
   <script src="js/notebook-ui.js"></script>
   <script src="js/app.js"></script>
 </body>

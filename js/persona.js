@@ -12,7 +12,8 @@
  *                          its characters are worked out and how they behave
  *                          on a call. The artist is defined in this file; every
  *                          other role adds itself from a file of its own (see
- *                          secretary.js), so a new role is one new file.
+ *                          secretary.js and companion.js), so a new role is
+ *                          one new file.
  *
  * Saved characters are called "artist" in the code and in storage, whatever
  * their role: that was the first role, and the stored data keeps its name.
@@ -76,7 +77,12 @@
    *   id, rank                  rank orders the roles where the user picks one
    *   icon                      name of an icon in index.html
    *   needsInput                true when a picture or a profile is required
-   *   notebook                  true when its characters keep a notebook
+   *   notebook                  true when its characters keep a whole notebook
+   *                             (today, schedule, to-dos, notes), or the parts
+   *                             they keep, such as { tasks: true, notes: true };
+   *                             journal: true words the to-dos as things to ask
+   *                             about instead of things to get done
+   *   silenceMs                 how long a pause ends the user's turn
    *   designer(opts, appLanguage, given)   instruction for working a character
    *                             out (optional; the artist's is used otherwise)
    *   schemaText(app)           field descriptions that replace the artist's
@@ -363,6 +369,7 @@
       contextHeading: '# Context',
       context: (date, time, zone) => 'This call started on ' + date + ' at ' + time + ' (' + zone + ').',
       recapHeading: '# Earlier in this same call (the line dropped and reconnected; carry on naturally and do not greet again)',
+      recapThem: 'The person you are talking with',
       remaining: (left) => 'About ' + left + ' remain.',
       minutes: (n) => n + ' minutes',
       seconds: (n) => n + ' seconds',
@@ -389,6 +396,7 @@
       contextHeading: '# บริบท',
       context: (date, time, zone) => 'สายนี้เริ่มเมื่อ' + date + ' เวลา ' + time + ' (' + zone + ')',
       recapHeading: '# ก่อนหน้านี้ในสายเดียวกัน (สายหลุดแล้วต่อใหม่ ให้คุยต่ออย่างเป็นธรรมชาติ ไม่ต้องทักทายใหม่)',
+      recapThem: 'คนที่คุณคุยด้วย',
       remaining: (left) => 'เหลือเวลาประมาณ ' + left,
       minutes: (n) => n + ' นาที',
       seconds: (n) => n + ' วินาที',
@@ -645,6 +653,57 @@
     };
   }
 
+  /* ───────── Days and the clock, for roles that keep dates (notebook.js) ───────── */
+
+  function dayName(dateIso, th) {
+    const d = VA.notebook.toDate(dateIso);
+    if (!d) return dateIso;
+    const o = { weekday: 'long', day: 'numeric', month: 'long' };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    try { return d.toLocaleDateString(th ? 'th-TH-u-ca-buddhist' : 'en-GB', o); } catch (e) { return dateIso; }
+  }
+
+  function near(dateIso, th) {
+    const book = VA.notebook, t = book.today();
+    if (dateIso === t) return th ? 'วันนี้' : 'today';
+    if (dateIso === book.addDays(t, 1)) return th ? 'พรุ่งนี้' : 'tomorrow';
+    if (dateIso === book.addDays(t, -1)) return th ? 'เมื่อวาน' : 'yesterday';
+    return '';
+  }
+
+  /** "2026-12-17 Thursday 17 December (tomorrow)": the date for the tools, then the way to say it. */
+  function dayFull(dateIso, th) {
+    const rel = near(dateIso, th);
+    return dateIso + ' ' + dayName(dateIso, th) + (rel ? ' (' + rel + ')' : '');
+  }
+
+  /**
+   * The get_current_time tool for a role that saves dates: the time, today, and
+   * the dates of the next fourteen days, so the model never does calendar
+   * arithmetic. instruction tells it what to do with them.
+   */
+  function clockTool(th, description, instruction) {
+    return {
+      name: 'get_current_time',
+      fast: true,
+      description: description,
+      run() {
+        const book = VA.notebook;
+        const d = new Date();
+        const t = book.today();
+        const days = [];
+        for (let i = 1; i <= 14; i++) days.push(dayFull(book.addDays(t, i), th));
+        return {
+          local_time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+          today: dayFull(t, th),
+          time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+          coming_days: days,
+          instruction: instruction
+        };
+      }
+    };
+  }
+
   VA.roles = { add: addRole, get: roleOf, list: roleList };
 
   VA.persona = {
@@ -658,7 +717,10 @@
     MEMORY_MAX: MEMORY_MAX,
     SAVE_TOOL: SAVE_TOOL,
     // For the files that add a role.
-    kit: { text: text, block: block, quoted: quoted, ageWords: ageWords, NOTE: NOTE, END_TOOL: END_TOOL, SAVE_TOOL: SAVE_TOOL, NOTICES: NOTICES }
+    kit: {
+      text: text, block: block, quoted: quoted, ageWords: ageWords, dayFull: dayFull, clockTool: clockTool,
+      NOTE: NOTE, END_TOOL: END_TOOL, SAVE_TOOL: SAVE_TOOL, NOTICES: NOTICES
+    }
   };
   VA.agent = { build: build, NOTE: NOTE, END_TOOL: END_TOOL, MODEL: MODEL, FALLBACK: FALLBACK, MAX_MINUTES: MAX_MINUTES };
 })();

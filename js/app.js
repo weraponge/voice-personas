@@ -5,7 +5,7 @@
  * the character -> the character's page -> editing -> the call.
  *
  * What a character is and how it behaves on a call is in persona.js (roles,
- * and the artist) and secretary.js; the notebook is in notebook.js and its
+ * and the artist), secretary.js and companion.js; the notebook is in notebook.js and its
  * part of the page in notebook-ui.js; the voices are in voices.js; every
  * sentence on screen is in text.js.
  *
@@ -173,7 +173,7 @@
         // What needs attention today, seen without opening the page.
         const now = VA.notebook.todayOf(a);
         const n = now.events.length + now.tasks.length;
-        if (n) meta.appendChild(el('span', 'today', t('card.today', { n: n })));
+        if (n) meta.appendChild(el('span', 'today', t(VA.bookUI.key('card.today', role.id), { n: n })));
       }
       meta.appendChild(el('span', '', languageLabel(s.languageCode)));
       meta.appendChild(el('span', '', a.voice || autoVoice(s).voice));
@@ -578,12 +578,13 @@
     if (c.reason === 'time') notes.push(t('after.timeUp', { n: VA.agent.MAX_MINUTES }));
     if (c.remembered === 1) notes.push(t('after.remembered1', { name: artist.name }));
     if (c.remembered > 1) notes.push(t('after.remembered', { name: artist.name, n: c.remembered }));
-    // What went into the notebook during the call: "2 schedule entries, 1 to-do".
+    // What went into the notebook during the call: "2 schedule entries, 1 to-do", in the role's own words.
+    const bk = (key) => VA.bookUI.key(key, roleOf(artist).id);
     const added = c.added || {};
     const counts = ['event', 'task', 'note'].filter((k) => added[k] > 0)
-      .map((k) => (added[k] === 1 ? t('count.' + k + '1') : t('count.' + k, { n: added[k] })));
-    if (counts.length) notes.push(t('after.noted', { list: counts.join(', ') }));
-    if (c.changes > 0) notes.push(t('after.changes', { n: c.changes }));
+      .map((k) => (added[k] === 1 ? t(bk('count.' + k + '1')) : t(bk('count.' + k), { n: added[k] })));
+    if (counts.length) notes.push(t(bk('after.noted'), { list: counts.join(', ') }));
+    if (c.changes > 0) notes.push(t(bk('after.changes'), { n: c.changes }));
     $('afterNote').textContent = notes.join(' ');
     $('afterNote').hidden = !notes.length;
     $('btnSaveTalk').hidden = !c.lines.length;
@@ -913,13 +914,15 @@
         stick(was);
       },
       /** The conversation as text lines. talkOnly leaves out the app's own notes. */
-      lines(limit, talkOnly) {
+      /** The transcript as lines. userLabel replaces the on-screen "You" where the reader is the character itself. */
+      lines(limit, talkOnly, userLabel) {
         const out = [];
         Array.prototype.forEach.call(list.children, (node) => {
           const talk = node.classList.contains('msg');
           if (talkOnly && !talk) return;
           const text = (talk ? node.lastChild.textContent : node.textContent).trim();
-          if (text) out.push(node.dataset.who + ': ' + text);
+          const who = userLabel && node.classList.contains('user') ? userLabel : node.dataset.who;
+          if (text) out.push(who + ': ' + text);
         });
         return limit ? out.slice(-limit) : out;
       }
@@ -976,7 +979,7 @@
     if (lostContext) {
       // The session could not be resumed, so the model starts blank: hand it
       // the recent conversation or the character greets the user all over again.
-      const recap = log.lines(14, true).join('\n');
+      const recap = log.lines(14, true, N.recapThem).join('\n');
       parts.push(N.recapHeading + '\n' +
         (s.clock ? N.remaining(spoken(N, Math.max(1000, s.clock.remaining))) + '\n' : '') + recap);
     }
@@ -1141,8 +1144,8 @@
    * verb: added | done | changed | removed. kind: event | task | note | fact.
    */
   function showNoted(s, verb, kind, item) {
-    const label = t('noted.' + verb + '.' + kind);
-    const what = kind === 'fact' ? String(item) : VA.bookUI.describe(kind, item);
+    const label = t(VA.bookUI.key('noted.' + verb + '.' + kind, s.agent.kind));
+    const what = kind === 'fact' ? String(item) : VA.bookUI.describe(kind, item, s.agent.kind);
     if (verb === 'added' && kind !== 'fact') s.added[kind] = (s.added[kind] || 0) + 1;
     else if (kind !== 'fact') s.changes++;
     log.sys(label + ': ' + what);
@@ -1172,7 +1175,7 @@
   }
 
   // What a character may do with the notebook during a call (the names are those of VA.notebook).
-  const BOOK_OPS = ['addNote', 'addTask', 'completeTask', 'addEvent', 'changeEvent', 'removeEvent', 'agenda', 'search'];
+  const BOOK_OPS = ['addNote', 'addTask', 'completeTask', 'addEvent', 'changeEvent', 'removeEvent', 'drop', 'agenda', 'search'];
 
   /**
    * One notebook operation for the character on the call. It works on the
@@ -1591,7 +1594,8 @@
   $('btnNew').addEventListener('click', () => openCreate());
   $('btnNew2').addEventListener('click', () => openCreate());
   $('btnSample').addEventListener('click', () => openSample('secretary'));
-  $('btnSample2').addEventListener('click', () => openSample('artist'));
+  $('btnSample2').addEventListener('click', () => openSample('companion'));
+  $('btnSample3').addEventListener('click', () => openSample('artist'));
 
   // New character
   $('btnCreateBack').addEventListener('click', goHome);

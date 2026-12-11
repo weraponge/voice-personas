@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+  <!-- The sample companion's profile picture. An original illustration made for this app. -->
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#231a3c"/>
+      <stop offset=".55" stop-color="#5b3a70"/>
+      <stop offset="1" stop-color="#e59a6a"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx=".8" cy=".2" r=".6">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b3429"/>
+      <stop offset="1" stop-color="#2a1c18"/>
+    </linearGradient>
+    <linearGradient id="knit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#93d4b2"/>
+      <stop offset="1" stop-color="#4c977d"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="800" fill="url(#dusk)"/>
+  <circle cx="80" cy="640" r="210" fill="#9b8cff" opacity=".14"/>
+  <rect width="640" height="800" fill="url(#lamp)"/>
+
+  <!-- a window, with the evening and a moon outside -->
+  <g opacity=".36">
+    <rect x="52" y="176" width="156" height="216" rx="18" fill="#fff"/>
+    <rect x="66" y="190" width="128" height="188" rx="8" fill="#33264f"/>
+    <path d="M130 190v188M66 284h128" stroke="#fff" stroke-width="10"/>
+    <circle cx="164" cy="232" r="17" fill="#ffe2a8"/>
+  </g>
+
+  <!-- a hanging lamp -->
+  <g opacity=".62">
+    <path d="M508 0v118" stroke="#ffe2a8" stroke-width="5"/>
+    <path d="M452 178q56-96 112 0z" fill="#ffe2a8"/>
+    <circle cx="508" cy="184" r="15" fill="#fff6dd"/>
+  </g>
+
+  <!-- hair behind the head, and the ears -->
+  <ellipse cx="320" cy="322" rx="132" ry="134" fill="url(#hair)"/>
+  <ellipse cx="204" cy="408" rx="19" ry="30" fill="#dba983"/>
+  <ellipse cx="436" cy="408" rx="19" ry="30" fill="#dba983"/>
+
+  <!-- neck, shoulders and a knitted jumper -->
+  <path d="M276 500h88v104c0 30-88 30-88 0z" fill="#dba983"/>
+  <path d="M84 800c0-140 108-212 236-212s236 72 236 212z" fill="url(#knit)"/>
+  <path d="M254 600q66 62 132 0" fill="none" stroke="#3a7c66" stroke-width="24" stroke-linecap="round"/>
+  <g fill="none" stroke="#3a7c66" stroke-width="5" stroke-linecap="round" opacity=".45">
+    <path d="M190 690v110M250 700v100M390 700v100M450 690v110"/>
+  </g>
+
+  <!-- face -->
+  <ellipse cx="320" cy="388" rx="114" ry="132" fill="#eec5a2"/>
+  <ellipse cx="252" cy="440" rx="22" ry="12" fill="#ee8f84" opacity=".34"/>
+  <ellipse cx="388" cy="440" rx="22" ry="12" fill="#ee8f84" opacity=".34"/>
+  <g fill="#2a1c18">
+    <ellipse cx="276" cy="398" rx="9" ry="11"/>
+    <ellipse cx="364" cy="398" rx="9" ry="11"/>
+  </g>
+  <g fill="none" stroke="#3a2820" stroke-width="8" stroke-linecap="round">
+    <path d="M250 364q26-12 50-3"/>
+    <path d="M340 361q24-9 50 3"/>
+  </g>
+  <path d="M290 452q30 24 60 0" fill="none" stroke="#a9505c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M320 414q6 8-2 14" fill="none" stroke="#d39c7f" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- hair in front: short, brushed to one side, with a tuft on top -->
+  <path d="M206 372c-10-110 46-172 116-172 68 0 122 50 112 166-28-22-48-52-60-86-34 46-92 78-168 92z" fill="url(#hair)"/>
+  <path d="M300 204q20-44 62-30-22 8-26 34z" fill="url(#hair)"/>
+  <path d="M374 280c-34 46-92 78-168 92" fill="none" stroke="#6a4c3d" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+
+  <!-- a mug of tea, and its steam -->
+  <g transform="rotate(-5 480 700)">
+    <path d="M552 664h22a30 30 0 0 1 0 60h-22" fill="none" stroke="#fff3e0" stroke-width="16" stroke-linecap="round"/>
+    <rect x="398" y="626" width="160" height="190" rx="24" fill="#fff3e0"/>
+    <rect x="398" y="626" width="160" height="30" rx="15" fill="#e8d8bd"/>
+    <rect x="398" y="716" width="160" height="16" fill="#ff8fa6" opacity=".85"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6">
+    <path d="M446 590q-18-22 0-44t0-44"/>
+    <path d="M500 584q-18-22 0-44t0-44"/>
+  </g>
+
+  <!-- soft lights -->
+  <g fill="#ffe2a8">
+    <circle cx="96" cy="120" r="9" opacity=".7"/>
+    <circle cx="258" cy="96" r="6" opacity=".55"/>
+    <circle cx="590" cy="420" r="8" opacity=".6"/>
+    <circle cx="560" cy="330" r="5" opacity=".5"/>
+    <circle cx="44" cy="470" r="6" opacity=".5"/>
+  </g>
+</svg>

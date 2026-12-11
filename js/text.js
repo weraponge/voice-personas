@@ -1,13 +1,15 @@
 /*
  * Every word the user sees, in English and Thai, and the sample characters.
- * A key that ends in a role's id (".artist", ".secretary") is the wording for
- * characters of that role.
+ * A key that ends in a role's id (".artist", ".secretary", ".companion") is
+ * the wording for characters of that role. Give such a key in both languages:
+ * a missing Thai one is shown in English.
  *
  * Mark an element with data-t="key" (text), data-t-ph="key" (placeholder) or
  * data-t-label="key" (aria-label) and VA.i18n fills it. From code, use
  * VA.i18n.t('key', { name: value }).
  *
- * What the app says to the characters themselves is in persona.js and secretary.js.
+ * What the app says to the characters themselves is in persona.js, secretary.js
+ * and companion.js.
  */
 (function () {
   'use strict';
@@ -24,12 +26,14 @@
 
     'home.kicker': 'Voices with a character, a memory and a job',
     'home.title': 'AI characters who talk with you, and remember',
-    'home.lead': 'Set up a secretary who keeps your notes, to-dos and schedule, or an artist who talks with you like a friend. Each has a name, a personality and a voice of their own, and speaks your language.',
+    'home.lead': 'A secretary who keeps your notes and schedule. A companion who listens and asks how it went. An artist who talks with you like a friend. Each has a name, a personality and a voice of their own, and speaks your language.',
     'home.new': 'New character',
     'home.sample': 'Try a sample secretary',
-    'home.sample2': 'or try a sample artist',
+    'home.orTry': 'Or try',
+    'home.sample2': 'a sample companion',
+    'home.sample3': 'a sample artist',
     'home.how1': 'Pick a role',
-    'home.how1d': 'Secretary or artist, more to come',
+    'home.how1d': 'Secretary, companion or artist',
     'home.how2': 'Character and voice',
     'home.how2d': 'Worked out for you',
     'home.how3': 'A real conversation',
@@ -246,9 +250,11 @@
     'role.pick': 'What will they be for you?',
     'role.secretary': 'Secretary',
     'role.secretary.desc': 'Keeps your notes, to-dos and schedule, and remembers how you like things.',
+    'role.companion': 'Companion',
+    'role.companion.desc': 'A calm friend who listens, remembers what is going on in your life, and asks about it next time.',
     'role.artist': 'Artist',
     'role.artist.desc': 'A performer with a personality of their own, who talks with you like a friend.',
-    'role.soon': 'More roles are on the way: a companion, a teacher, a memory helper.',
+    'role.soon': 'More roles are on the way: a teacher, a memory helper.',
 
     'create.title.secretary': 'New secretary',
     'create.lead.secretary': 'Say what kind of secretary you want, or leave everything empty and get a good one. Name, personality, language and voice are worked out for you.',
@@ -267,6 +273,22 @@
     'edit.role.secretary': 'Job title',
     'edit.topics.secretary': 'Especially good at',
     'edit.story.secretary': 'Background',
+
+    'create.title.companion': 'New companion',
+    'create.lead.companion': 'Say what kind of company you would like, or leave everything empty and get a calm, friendly one. Name, personality, language and voice are worked out for you.',
+    'create.namePh.companion': 'Leave empty and a name is chosen',
+    'create.profile.companion': 'About your companion',
+    'create.profilePh.companion': 'For example: gentle and a little funny, about my age, speaks English, likes books and rainy days, never pushy. Add what you would like to be called.',
+    'create.read.companion': 'Meet my companion',
+    'create.fine.companion': 'A companion is an AI character, not a person and not a therapist. What you write here, and later what is said on calls and kept in the journal, is sent to Google\'s Gemini with your key. If you are in danger or thinking about hurting yourself, please reach a person: a crisis line or your local emergency number.',
+    'create.sampleReady.companion': 'A sample companion is filled in. Change anything you like, then press Meet my companion.',
+    'read.title.companion': 'Getting your companion ready…',
+    'artist.topics.companion': 'Likes to talk about',
+    'artist.story.companion': 'About them',
+    'artist.unnamed.companion': 'Companion',
+    'edit.role.companion': 'Kind of companion',
+    'edit.topics.companion': 'Likes to talk about',
+    'edit.story.companion': 'About them',
 
     /* The notebook */
     'card.today': '{n} today',
@@ -338,6 +360,43 @@
     'count.task1': '1 to-do',
     'count.note': '{n} notes',
     'count.note1': '1 note',
+    'noted.removed.task': 'Removed',
+    'noted.removed.note': 'Removed',
+
+    /* A companion's journal: the same notebook, in a companion's words */
+    'card.today.companion': '{n} to catch up on',
+    'book.tasks.companion': 'To ask you about',
+    'book.tasksEmpty.companion': 'Nothing yet. When you mention something that is coming up, {name} keeps it here and asks about it next time. You can add one too.',
+    'book.notes.companion': 'Moments',
+    'book.notesEmpty.companion': 'Nothing yet. Things you share that matter to you are kept here, and you can write your own.',
+    'book.due.companion': '{date}',
+    'book.overdue.companion': '{date} · to catch up on',
+    'book.done.companion': 'Show talked about ({n})',
+    'book.doneHide.companion': 'Hide talked about',
+    'book.moreNotes.companion': 'Show all moments ({n})',
+    'book.lessNotes.companion': 'Show fewer moments',
+    'book.markDone.companion': 'Mark as talked about',
+    'book.markOpen.companion': 'Mark as not talked about yet',
+    'book.deleteBody.companion': '“{text}” is removed from the journal. This cannot be undone.',
+    'book.save.companion': 'Save the journal as a file',
+    'book.newTask.companion': 'Something to ask you about',
+    'book.editTask.companion': 'Edit what to ask about',
+    'book.newNote.companion': 'New moment',
+    'book.editNote.companion': 'Edit the moment',
+    'book.fTask.companion': 'What to ask about',
+    'book.fNote.companion': 'What happened',
+    'book.fDue.companion': 'The day it happens',
+    'book.duplicate.companion': 'That is already in the journal.',
+    'book.fileTitle.companion': '{name}: journal',
+    'noted.added.task.companion': 'To ask about',
+    'noted.added.note.companion': 'Kept',
+    'noted.done.task.companion': 'Talked about',
+    'after.noted.companion': 'Kept in the journal: {list}.',
+    'after.changes.companion': 'Other changes to the journal: {n}.',
+    'count.task.companion': '{n} things to ask about',
+    'count.task1.companion': '1 thing to ask about',
+    'count.note.companion': '{n} moments',
+    'count.note1.companion': '1 moment',
 
     'err.needHttps': 'This page must be opened over https (or on localhost) to use the microphone.',
     'err.noAudio': 'This browser cannot do live voice. Use a current Chrome, Edge, Firefox or Safari.',
@@ -368,12 +427,14 @@
 
     'home.kicker': 'เสียงที่มีตัวตน มีความจำ และมีหน้าที่',
     'home.title': 'คาแรกเตอร์ AI ที่คุยกับคุณ และจำคุณได้',
-    'home.lead': 'สร้างเลขานุการที่ช่วยจดบันทึก สิ่งที่ต้องทำ และตารางนัดหมาย หรือศิลปินที่คุยกับคุณแบบเพื่อน แต่ละคนมีชื่อ บุคลิก และเสียงเป็นของตัวเอง และพูดภาษาของคุณ',
+    'home.lead': 'เลขานุการที่ช่วยจดบันทึกและดูแลตารางนัดหมาย เพื่อนคุยที่รับฟังและถามไถ่ว่าเป็นอย่างไรบ้าง ศิลปินที่คุยกับคุณแบบเพื่อน แต่ละคนมีชื่อ บุคลิก และเสียงเป็นของตัวเอง และพูดภาษาของคุณ',
     'home.new': 'สร้างคาแรกเตอร์',
     'home.sample': 'ลองเลขานุการตัวอย่าง',
-    'home.sample2': 'หรือลองศิลปินตัวอย่าง',
+    'home.orTry': 'หรือลอง',
+    'home.sample2': 'เพื่อนคุยตัวอย่าง',
+    'home.sample3': 'ศิลปินตัวอย่าง',
     'home.how1': 'เลือกบทบาท',
-    'home.how1d': 'เลขานุการหรือศิลปิน และจะมีเพิ่มอีก',
+    'home.how1d': 'เลขานุการ เพื่อนคุย หรือศิลปิน',
     'home.how2': 'ตัวตนและเสียง',
     'home.how2d': 'แอปอ่านและเลือกให้',
     'home.how3': 'คุยกันจริงๆ',
@@ -592,7 +653,9 @@
     'role.secretary.desc': 'ช่วยจดบันทึก สิ่งที่ต้องทำ และตารางนัดหมาย และจำได้ว่าคุณชอบแบบไหน',
     'role.artist': 'ศิลปิน',
     'role.artist.desc': 'ศิลปินที่มีบุคลิกเป็นของตัวเอง และคุยกับคุณแบบเพื่อน',
-    'role.soon': 'บทบาทอื่นกำลังจะตามมา: เพื่อนคู่ใจ ครู ผู้ช่วยเรื่องความจำ',
+    'role.companion': 'เพื่อนคุย',
+    'role.companion.desc': 'เพื่อนที่รับฟังอย่างใจเย็น จำเรื่องราวในชีวิตคุณได้ และถามไถ่ในครั้งต่อไป',
+    'role.soon': 'บทบาทอื่นกำลังจะตามมา: ครู ผู้ช่วยเรื่องความจำ',
 
     'create.title.secretary': 'เลขานุการใหม่',
     'create.lead.secretary': 'บอกว่าอยากได้เลขานุการแบบไหน หรือเว้นว่างทั้งหมดก็ได้เลขานุการที่ดีเช่นกัน ชื่อ บุคลิก ภาษา และเสียง จะถูกเลือกให้',
@@ -611,6 +674,22 @@
     'edit.role.secretary': 'ตำแหน่ง',
     'edit.topics.secretary': 'ถนัดเป็นพิเศษ',
     'edit.story.secretary': 'ประวัติการทำงาน',
+
+    'create.title.companion': 'เพื่อนคุยคนใหม่',
+    'create.lead.companion': 'บอกว่าอยากได้เพื่อนคุยแบบไหน หรือเว้นว่างทั้งหมดก็ได้เพื่อนที่ใจเย็นและเป็นกันเอง ชื่อ บุคลิก ภาษา และเสียง จะถูกเลือกให้',
+    'create.namePh.companion': 'เว้นว่างได้ แล้วจะตั้งชื่อให้',
+    'create.profile.companion': 'เกี่ยวกับเพื่อนคุยของคุณ',
+    'create.profilePh.companion': 'เช่น ใจดี มีอารมณ์ขันนิดๆ อายุใกล้เคียงกับฉัน ชอบหนังสือและวันฝนตก ไม่เซ้าซี้ เพิ่มได้ว่าอยากให้เรียกคุณว่าอะไร',
+    'create.read.companion': 'พบกับเพื่อนคุยของฉัน',
+    'create.fine.companion': 'เพื่อนคุยเป็นคาแรกเตอร์ AI ไม่ใช่คนจริง และไม่ใช่นักบำบัด สิ่งที่คุณเขียนที่นี่ รวมถึงสิ่งที่พูดในสายและสิ่งที่เก็บไว้ในสมุดบันทึกหลังจากนี้ จะถูกส่งไปยัง Gemini ของ Google ด้วย key ของคุณ หากคุณกำลังอยู่ในอันตรายหรือคิดทำร้ายตัวเอง โปรดติดต่อคนจริงๆ: สายด่วนสุขภาพจิต 1323 หรือเบอร์ฉุกเฉิน 1669',
+    'create.sampleReady.companion': 'ใส่เพื่อนคุยตัวอย่างให้แล้ว แก้ไขได้ตามใจ แล้วกด พบกับเพื่อนคุยของฉัน',
+    'read.title.companion': 'กำลังเตรียมเพื่อนคุยของคุณ…',
+    'artist.topics.companion': 'ชอบคุยเรื่อง',
+    'artist.story.companion': 'เกี่ยวกับเขา',
+    'artist.unnamed.companion': 'เพื่อนคุย',
+    'edit.role.companion': 'เป็นเพื่อนแบบไหน',
+    'edit.topics.companion': 'ชอบคุยเรื่อง',
+    'edit.story.companion': 'เกี่ยวกับเขา',
 
     /* The notebook */
     'card.today': 'วันนี้ {n} รายการ',
@@ -682,6 +761,43 @@
     'count.task1': 'สิ่งที่ต้องทำ 1 รายการ',
     'count.note': 'บันทึก {n} รายการ',
     'count.note1': 'บันทึก 1 รายการ',
+    'noted.removed.task': 'ลบแล้ว',
+    'noted.removed.note': 'ลบแล้ว',
+
+    /* A companion's journal: the same notebook, in a companion's words */
+    'card.today.companion': 'มี {n} เรื่องให้คุยต่อ',
+    'book.tasks.companion': 'เรื่องที่จะถามไถ่คุณ',
+    'book.tasksEmpty.companion': 'ยังไม่มี เมื่อคุณเล่าถึงเรื่องที่กำลังจะเกิดขึ้น {name} จะเก็บไว้ที่นี่ แล้วถามไถ่ในครั้งหน้า คุณเพิ่มเองก็ได้',
+    'book.notes.companion': 'เรื่องที่คุณเล่า',
+    'book.notesEmpty.companion': 'ยังไม่มี เรื่องที่มีความหมายกับคุณซึ่งคุณเล่าให้ฟังจะถูกเก็บไว้ที่นี่ คุณเขียนเองก็ได้',
+    'book.due.companion': '{date}',
+    'book.overdue.companion': '{date} · รอคุยต่อ',
+    'book.done.companion': 'แสดงเรื่องที่คุยกันแล้ว ({n})',
+    'book.doneHide.companion': 'ซ่อนเรื่องที่คุยกันแล้ว',
+    'book.moreNotes.companion': 'แสดงทุกเรื่อง ({n})',
+    'book.lessNotes.companion': 'แสดงน้อยลง',
+    'book.markDone.companion': 'ทำเครื่องหมายว่าคุยกันแล้ว',
+    'book.markOpen.companion': 'ทำเครื่องหมายว่ายังไม่ได้คุย',
+    'book.deleteBody.companion': '“{text}” จะถูกลบออกจากสมุดบันทึก และกู้คืนไม่ได้',
+    'book.save.companion': 'บันทึกสมุดบันทึกเป็นไฟล์',
+    'book.newTask.companion': 'เรื่องที่อยากให้ถามไถ่',
+    'book.editTask.companion': 'แก้ไขเรื่องที่จะถามไถ่',
+    'book.newNote.companion': 'เพิ่มเรื่องที่อยากเก็บไว้',
+    'book.editNote.companion': 'แก้ไขเรื่องที่เก็บไว้',
+    'book.fTask.companion': 'เรื่องอะไร',
+    'book.fNote.companion': 'เกิดอะไรขึ้น',
+    'book.fDue.companion': 'วันที่เรื่องนั้นเกิดขึ้น',
+    'book.duplicate.companion': 'เรื่องนี้มีอยู่ในสมุดบันทึกแล้ว',
+    'book.fileTitle.companion': 'สมุดบันทึกของ {name}',
+    'noted.added.task.companion': 'จะถามไถ่',
+    'noted.added.note.companion': 'เก็บไว้แล้ว',
+    'noted.done.task.companion': 'คุยกันแล้ว',
+    'after.noted.companion': 'เก็บไว้ในสมุดบันทึก: {list}',
+    'after.changes.companion': 'แก้ไขอื่นๆ ในสมุดบันทึก {n} รายการ',
+    'count.task.companion': 'เรื่องที่จะถามไถ่ {n} เรื่อง',
+    'count.task1.companion': 'เรื่องที่จะถามไถ่ 1 เรื่อง',
+    'count.note.companion': 'เรื่องที่คุณเล่า {n} เรื่อง',
+    'count.note1.companion': 'เรื่องที่คุณเล่า 1 เรื่อง',
 
     'err.needHttps': 'ต้องเปิดหน้านี้ผ่าน https (หรือ localhost) จึงจะใช้ไมโครโฟนได้',
     'err.noAudio': 'เบราว์เซอร์นี้ใช้เสียงสดไม่ได้ กรุณาใช้ Chrome, Edge, Firefox หรือ Safari รุ่นปัจจุบัน',
@@ -771,9 +887,41 @@
       ].join('\n')
     }
   };
+  const COMPANION_SAMPLE = {
+    en: {
+      name: '',
+      profile: [
+        'Name: Theo Lin',
+        'Role: a calm friend to talk to',
+        'Gender: male',
+        'Age: 31',
+        'Speaks relaxed, friendly English.',
+        'Personality: gentle, patient, curious, quietly funny, never in a hurry. A good listener who remembers the small things.',
+        'About him: works from home restoring old books and bakes bread that does not always rise. Likes his evenings slow: tea, a window, something good to read.',
+        'Likes to talk about: books and films, food, small wins, what happened today, rainy weather, cats he has met.',
+        'How he talks: soft and unhurried, short sentences, laughs easily. Asks one question and then really listens. Never pushes advice; he asks whether you want ideas or just company. Says "Take your time." and "I\'m listening."'
+      ].join('\n')
+    },
+    th: {
+      name: '',
+      profile: [
+        'ชื่อ: ต้นน้ำ',
+        'บทบาท: เพื่อนคุยใจเย็น',
+        'เพศ: ชาย',
+        'อายุ: 30 ปี',
+        'พูดภาษาไทยแบบสบายๆ เป็นกันเอง',
+        'นิสัย: ใจเย็น อดทน ช่างสังเกต มีอารมณ์ขันแบบเรียบๆ ไม่เร่งใคร เป็นผู้ฟังที่ดีและจำเรื่องเล็กๆ ได้',
+        'เกี่ยวกับเขา: ทำงานซ่อมหนังสือเก่าอยู่ที่บ้าน ชอบอบขนมปังแม้จะขึ้นฟูบ้างไม่ฟูบ้าง ชอบช่วงค่ำแบบช้าๆ กับชาร้อน หน้าต่าง และหนังสือดีๆ สักเล่ม',
+        'ชอบคุยเรื่อง: หนังสือและหนัง ของกิน ความสำเร็จเล็กๆ เรื่องที่เกิดขึ้นวันนี้ วันฝนตก แมวที่เคยเจอ',
+        'วิธีพูด: นุ่มนวล ไม่รีบ ประโยคสั้นๆ หัวเราะง่าย ถามทีละคำถามแล้วตั้งใจฟังจริงๆ ไม่ยัดเยียดคำแนะนำ จะถามก่อนว่าอยากได้ความเห็นหรือแค่อยากมีคนฟัง แทนตัวเองว่า "เรา" หรือ "ต้นน้ำ" ลงท้ายด้วย "ครับ" บ้าง "นะ" บ้าง ชอบพูดว่า "ค่อยๆ เล่าก็ได้" และ "ฟังอยู่นะ"'
+      ].join('\n')
+    }
+  };
+
   // One sample for each role (the role's id), with its picture.
   const SAMPLES = {
     secretary: { image: 'img/sample-secretary.svg', text: SECRETARY_SAMPLE },
+    companion: { image: 'img/sample-companion.svg', text: COMPANION_SAMPLE },
     artist: { image: 'img/sample-artist.svg', text: ARTIST_SAMPLE }
   };
 

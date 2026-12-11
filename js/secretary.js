@@ -23,29 +23,8 @@
   const SHOWN = { events: 30, tasks: 25, notes: 12 };  // most entries written into the instruction
   const BRIEF = 5;                                     // most entries named in the greeting
 
-  /* ───────── Saying days ───────── */
-
-  function dayName(dateIso, th) {
-    const d = book.toDate(dateIso);
-    if (!d) return dateIso;
-    const o = { weekday: 'long', day: 'numeric', month: 'long' };
-    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
-    try { return d.toLocaleDateString(th ? 'th-TH-u-ca-buddhist' : 'en-GB', o); } catch (e) { return dateIso; }
-  }
-
-  function near(dateIso, th) {
-    const t = book.today();
-    if (dateIso === t) return th ? 'วันนี้' : 'today';
-    if (dateIso === book.addDays(t, 1)) return th ? 'พรุ่งนี้' : 'tomorrow';
-    if (dateIso === book.addDays(t, -1)) return th ? 'เมื่อวาน' : 'yesterday';
-    return '';
-  }
-
-  /** "2026-12-17 Thursday 17 December (tomorrow)": the date for the tools, then the way to say it. */
-  function dayFull(dateIso, th) {
-    const rel = near(dateIso, th);
-    return dateIso + ' ' + dayName(dateIso, th) + (rel ? ' (' + rel + ')' : '');
-  }
+  // "2026-12-17 Thursday 17 December (tomorrow)": the date for the tools, then the way to say it.
+  const dayFull = kit.dayFull;
 
   /* ───────── Notebook entries as lines for the model ───────── */
 
@@ -574,24 +553,7 @@
             : { found: 0, instruction: T.notFound };
         }
       },
-      {
-        name: 'get_current_time',
-        fast: true,
-        description: T.time,
-        run() {
-          const d = new Date();
-          const t = book.today();
-          const days = [];
-          for (let i = 1; i <= 14; i++) days.push(dayFull(book.addDays(t, i), th));
-          return {
-            local_time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
-            today: dayFull(t, th),
-            time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-            coming_days: days,
-            instruction: T.comingDays
-          };
-        }
-      },
+      kit.clockTool(th, T.time, T.comingDays),
       {
         name: END,
         fast: true,

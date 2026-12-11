@@ -3,6 +3,9 @@
  * notes, with adding, changing and deleting by hand, and saving it as a file.
  *
  * The notebook itself is in notebook.js. This file only shows it and edits it.
+ * The character's role says which parts are shown (persona.js, "notebook"),
+ * and a text key that ends in the role's id replaces the plain one, so a
+ * companion's to-dos read "To ask you about" (text.js).
  */
 (function () {
   'use strict';
@@ -16,8 +19,33 @@
 
   const NOTES_SHOWN = 6;          // notes on the page before "show all"
   let charId = null;              // the character whose notebook is on the page
+  let roleId = 'artist';          // that character's role
+  let parts = {};                 // the parts of the notebook that role keeps
   let open = { earlier: false, done: false, notes: false };
   let editing = null;             // { kind, id } while the entry dialog is open
+
+  /* ───────── What a role keeps, and its own words for it ───────── */
+
+  /** The text key for a role ("book.tasks" -> "book.tasks.companion"), or the plain key when the role has no wording of its own. */
+  function keyFor(key, role) {
+    const own = key + '.' + role;
+    return t(own) === own ? key : own;
+  }
+  const k = (key) => keyFor(key, roleId);
+
+  /** The parts of the notebook that a character's role keeps: { today, events, tasks, notes, journal }. */
+  function partsOf(char) {
+    const n = VA.roles.get(char && char.kind).notebook;
+    if (n === true) return { today: true, events: true, tasks: true, notes: true, journal: false };
+    return Object.assign({ today: false, events: false, tasks: false, notes: false, journal: false }, n || {});
+  }
+
+  /** Give an element the role's wording. It then follows the language like any marked element. */
+  function label(id, key) {
+    const node = $(id);
+    node.dataset.t = k(key);
+    node.textContent = t(node.dataset.t);
+  }
 
   /* ───────── Days and times in words ───────── */
 
@@ -46,10 +74,10 @@
     try { return new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return book.iso(new Date(at)); }
   }
 
-  /** One entry in words: for the call screen, the transcript and the after-call note. */
-  function describe(kind, item) {
+  /** One entry in words: for the call screen, the transcript and the after-call note. role is the character's role id. */
+  function describe(kind, item, role) {
     if (kind === 'event') return dayText(item.date) + ' · ' + timeText(item) + ' · ' + item.title + (item.place ? ' · ' + item.place : '');
-    if (kind === 'task') return item.title + (item.due ? ' · ' + t('book.due', { date: dayText(item.due) }) : '');
+    if (kind === 'task') return item.title + (item.due ? ' · ' + t(keyFor('book.due', role || roleId), { date: dayText(item.due) }) : '');
     return item.text;
   }
 
@@ -74,7 +102,7 @@
   async function removeItem(kind, item) {
     const label = kind === 'note' ? item.text : item.title;
     const short = label.length > 80 ? label.slice(0, 80) + '…' : label;
-    const yes = await ui.confirmBox(t('book.deleteAsk'), t('book.deleteBody', { text: short }), t('book.deleteYes'));
+    const yes = await ui.confirmBox(t('book.deleteAsk'), t(k('book.deleteBody'), { text: short }), t('book.deleteYes'));
     if (yes) change((c) => book.remove(c, kind, item.id));
   }
 
@@ -112,20 +140,21 @@
   function taskRow(x) {
     const li = el('li', 'entry' + (x.done ? ' is-done' : ''));
     const tick = el('button', 'tick');
-    const label = x.done ? t('book.markOpen') : t('book.markDone');
+    const words = t(k(x.done ? 'book.markOpen' : 'book.markDone'));
     tick.type = 'button';
     tick.setAttribute('role', 'checkbox');
     tick.setAttribute('aria-checked', String(!!x.done));
-    tick.setAttribute('aria-label', label + ': ' + x.title);
-    tick.title = label;
+    tick.setAttribute('aria-label', words + ': ' + x.title);
+    tick.title = words;
     tick.appendChild(icon('check'));
     tick.addEventListener('click', () => change((c) => book.setDone(c, x.id, !x.done)));
     li.appendChild(tick);
     const what = el('span', 'entry-what');
     what.appendChild(el('b', '', x.title));
     if (x.due) {
+      // In a journal a day that has passed is not a failure: it is the moment to ask.
       const late = !x.done && x.due < book.today();
-      what.appendChild(el('small', late ? 'late' : '', t(late ? 'book.overdue' : 'book.due', { date: dayText(x.due) })));
+      what.appendChild(el('small', late ? (parts.journal ? 'ripe' : 'late') : '', t(k(late ? 'book.overdue' : 'book.due'), { date: dayText(x.due) })));
     }
     li.appendChild(what);
     li.appendChild(actions('task', x));
@@ -170,9 +199,19 @@
   function render(char) {
     if (charId !== char.id) open = { earlier: false, done: false, notes: false };
     charId = char.id;
+    roleId = VA.roles.get(char.kind).id;
+    parts = partsOf(char);
     const b = book.of(char);
     const today = book.today();
     const name = char.name;
+
+    $('todayBox').hidden = !parts.today;
+    $('scheduleBox').hidden = !parts.events;
+    $('tasksBox').hidden = !parts.tasks;
+    $('notesBox').hidden = !parts.notes;
+    label('tasksLabel', 'book.tasks');
+    label('notesLabel', 'book.notes');
+    label('bookSaveLabel', 'book.save');
 
     const now = book.todayOf(char);
     $('todayDate').textContent = plainDay(today, true);
@@ -195,20 +234,20 @@
 
     const todo = b.tasks.filter((x) => !x.done).sort(book.byDue);
     const done = b.tasks.filter((x) => x.done).sort((x, y) => (y.doneAt || 0) - (x.doneAt || 0));
-    $('tasksEmpty').textContent = t('book.tasksEmpty', { name: name });
+    $('tasksEmpty').textContent = t(k('book.tasksEmpty'), { name: name });
     $('tasksEmpty').hidden = todo.length > 0;
     fill($('taskList'), todo, taskRow);
     $('btnDone').hidden = !done.length;
-    $('btnDone').textContent = open.done ? t('book.doneHide') : t('book.done', { n: done.length });
+    $('btnDone').textContent = open.done ? t(k('book.doneHide')) : t(k('book.done'), { n: done.length });
     $('doneList').hidden = !open.done || !done.length;
     fill($('doneList'), open.done ? done : [], taskRow);
 
     const notes = b.notes.slice().reverse();
-    $('notesEmpty').textContent = t('book.notesEmpty', { name: name });
+    $('notesEmpty').textContent = t(k('book.notesEmpty'), { name: name });
     $('notesEmpty').hidden = notes.length > 0;
     fill($('noteList'), open.notes ? notes : notes.slice(0, NOTES_SHOWN), noteRow);
     $('btnMoreNotes').hidden = notes.length <= NOTES_SHOWN;
-    $('btnMoreNotes').textContent = open.notes ? t('book.lessNotes') : t('book.moreNotes', { n: notes.length });
+    $('btnMoreNotes').textContent = open.notes ? t(k('book.lessNotes')) : t(k('book.moreNotes'), { n: notes.length });
   }
 
   function toggle(which) {
@@ -228,14 +267,14 @@
   function openItem(kind, item) {
     const isEvent = kind === 'event', isTask = kind === 'task', isNote = kind === 'note';
     editing = { kind: kind, id: item ? item.id : '' };
-    $('itemTitle').textContent = t('book.' + (item ? 'edit' : 'new') + (isEvent ? 'Event' : isTask ? 'Task' : 'Note'));
-    $('iTextLabel').textContent = t(isEvent ? 'book.fEvent' : isTask ? 'book.fTask' : 'book.fNote');
+    $('itemTitle').textContent = t(k('book.' + (item ? 'edit' : 'new') + (isEvent ? 'Event' : isTask ? 'Task' : 'Note')));
+    $('iTextLabel').textContent = t(k(isEvent ? 'book.fEvent' : isTask ? 'book.fTask' : 'book.fNote'));
     $('iText').rows = isNote ? 5 : 2;
     $('iText').value = item ? (isNote ? item.text : item.title) : '';
     $('iWhen').hidden = isNote;
     $('iTimeField').hidden = !isEvent;
     $('iMore').hidden = !isEvent;
-    $('iDateLabel').textContent = t(isTask ? 'book.fDue' : 'book.fDate');
+    $('iDateLabel').textContent = t(k(isTask ? 'book.fDue' : 'book.fDate'));
     $('iDateOptional').hidden = !isTask;
     $('iDate').value = item ? (isEvent ? item.date : isTask ? item.due : '') || '' : (isEvent ? book.today() : '');
     $('iTime').value = item && isEvent ? item.time || '' : '';
@@ -270,7 +309,7 @@
     const r = change((c) => book.put(c, kind, id, fields));
     if (!r.ok) {
       if (r.why === 'storage') { closeItem(); return; }      // the reason is already on screen
-      setNote(t(r.why === 'duplicate' ? 'book.duplicate' : r.why === 'bad_date' ? 'book.needDate' : r.why === 'bad_time' ? 'book.badEnd' : 'book.needText'));
+      setNote(t(k(r.why === 'duplicate' ? 'book.duplicate' : r.why === 'bad_date' ? 'book.needDate' : r.why === 'bad_time' ? 'book.badEnd' : 'book.needText')));
       return;
     }
     closeItem();
@@ -284,17 +323,20 @@
     const c = charId ? store.artists.get(charId) : null;
     if (!c) return;
     const b = book.of(c);
-    const lines = [t('book.fileTitle', { name: c.name }), stamp(Date.now()), ''];
+    const role = VA.roles.get(c.kind).id;
+    const has = partsOf(c);
+    const kk = (key) => keyFor(key, role);
+    const lines = [t(kk('book.fileTitle'), { name: c.name }), stamp(Date.now()), ''];
     const section = (title, rows) => {
       lines.push(title.toUpperCase());
       if (rows.length) rows.forEach((r) => lines.push('- ' + r)); else lines.push(t('book.fileNone'));
       lines.push('');
     };
-    section(t('book.schedule'), b.events.slice().sort(book.byWhen).map((e) => e.date + '  ' + timeText(e) + '  ' + e.title + (e.place ? ' (' + e.place + ')' : '')));
-    section(t('book.tasks'), b.tasks.slice().sort(book.byDue).map((x) => (x.done ? '[x] ' : '[ ] ') + x.title + (x.due ? '  (' + x.due + ')' : '')));
-    section(t('book.notes'), b.notes.map((n) => book.iso(new Date(n.at)) + '  ' + n.text));
+    if (has.events) section(t('book.schedule'), b.events.slice().sort(book.byWhen).map((e) => e.date + '  ' + timeText(e) + '  ' + e.title + (e.place ? ' (' + e.place + ')' : '')));
+    if (has.tasks) section(t(kk('book.tasks')), b.tasks.slice().sort(book.byDue).map((x) => (x.done ? '[x] ' : '[ ] ') + x.title + (x.due ? '  (' + x.due + ')' : '')));
+    if (has.notes) section(t(kk('book.notes')), b.notes.map((n) => book.iso(new Date(n.at)) + '  ' + n.text));
     section(t('book.fileAbout', { name: c.name }), (c.memories || []).map((m) => m.text));
-    ui.saveText(ui.slug(c.name, 'character') + '-notebook.txt', lines);
+    ui.saveText(ui.slug(c.name, 'character') + (has.journal ? '-journal.txt' : '-notebook.txt'), lines);
   }
 
   /* ───────── Wiring ───────── */
@@ -310,5 +352,5 @@
   $('itemDialog').addEventListener('cancel', () => { editing = null; });   // the Escape key
   $('btnBookSave').addEventListener('click', saveFile);
 
-  VA.bookUI = { render: render, describe: describe, dayText: dayText, timeText: timeText };
+  VA.bookUI = { render: render, describe: describe, dayText: dayText, timeText: timeText, key: keyFor, parts: partsOf };
 })();
