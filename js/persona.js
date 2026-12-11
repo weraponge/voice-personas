@@ -1,15 +1,21 @@
 /*
- * The artist as a character.
+ * Characters and their roles.
  *
  *   VA.persona.read(...)   asks Gemini Live to look at the picture, read the
  *                          written profile and hand back a character sheet
  *                          (through one tool call; nothing is spoken).
  *   VA.persona.sheet(...)  tidies what came back into the sheet the app keeps.
  *   VA.persona.manual(...) a plain sheet, for when the reading fails.
- *   VA.agent.build(...)    turns a saved artist into the agent for one call:
- *                          persona, greeting, voice, language and tools.
+ *   VA.agent.build(...)    turns a saved character into the agent for one
+ *                          call: persona, greeting, voice, language and tools.
+ *   VA.roles               what a character is to the user. A role says how
+ *                          its characters are worked out and how they behave
+ *                          on a call. The artist is defined in this file; every
+ *                          other role adds itself from a file of its own (see
+ *                          secretary.js), so a new role is one new file.
  *
- * Edit here to change how artists are worked out and how they behave on a call.
+ * Saved characters are called "artist" in the code and in storage, whatever
+ * their role: that was the first role, and the stored data keeps its name.
  */
 (function () {
   'use strict';
@@ -61,6 +67,29 @@
     return { code: final, supported: !!match || !raw, name: english };
   }
 
+  /* ───────── Roles ───────── */
+
+  const ROLES = {};
+
+  /**
+   * A role:
+   *   id, rank                  rank orders the roles where the user picks one
+   *   icon                      name of an icon in index.html
+   *   needsInput                true when a picture or a profile is required
+   *   notebook                  true when its characters keep a notebook
+   *   designer(opts, appLanguage, given)   instruction for working a character
+   *                             out (optional; the artist's is used otherwise)
+   *   schemaText(app)           field descriptions that replace the artist's
+   *   persona(artist, o, th)    the system instruction for a call
+   *   greeting(artist, o, th)   what the app asks for when the call connects
+   *   tools(th)                 the tools on a call
+   *   notices(th)               sentences that replace the shared NOTICES
+   * o is { friendName, firstCall, memories, profile, language }.
+   */
+  function addRole(def) { ROLES[def.id] = def; }
+  const roleOf = (kind) => ROLES[kind] || ROLES.artist;
+  const roleList = () => Object.keys(ROLES).map((id) => ROLES[id]).sort((a, b) => (a.rank || 0) - (b.rank || 0));
+
   /* ───────── The character sheet ───────── */
 
   /**
@@ -108,7 +137,7 @@
   function manual(input) {
     const th = input && input.uiLang === 'th';
     const s = sheet({ language_code: th ? 'th' : 'en-US', gender: 'other', voice_leaning: 'feminine', age_group: 'adult', voice_style: 'warm' }, input);
-    s.name = s.name || (input && input.fallbackName) || 'Artist';
+    s.name = s.name || (input && input.fallbackName) || 'New character';
     s.nameSource = input && input.name ? 'given' : 'invented';
     s.manual = true;
     return s;
@@ -116,8 +145,16 @@
 
   /* ───────── Reading: picture + profile -> character sheet ───────── */
 
-  function schema(appLanguage) {
+  function schema(appLanguage, role) {
     const app = appLanguage + '. ';
+    const out = artistSchema(app);
+    // Another role keeps the fields and says in its own words what goes in them.
+    const own = role && role.schemaText ? role.schemaText(app) : null;
+    if (own) Object.keys(own).forEach((k) => { if (out.properties[k]) out.properties[k].description = own[k]; });
+    return out;
+  }
+
+  function artistSchema(app) {
     return {
       type: 'OBJECT',
       properties: {
@@ -146,9 +183,10 @@
     };
   }
 
-  function designerInstruction(opts, appLanguage) {
+  function designerInstruction(opts, appLanguage, role) {
     const profile = block(opts.profile, PROFILE_MAX);
     const name = text(opts.name, 60);
+    if (role && role.designer) return role.designer(opts, appLanguage, { profile: profile, name: name });
     return [
       'You are the character designer inside an app where people talk by voice with AI artists: fictional, virtual performers that the app\'s user has created.',
       '',
@@ -174,15 +212,16 @@
   }
 
   /**
-   * Work out an artist with Gemini Live.
-   * @param {{apiKey:string, name?:string, profile?:string, image?:string, uiLang?:string, onStage?:Function}} opts
-   *        image is base64 JPEG without the "data:" prefix, or ''.
+   * Work out a character with Gemini Live.
+   * @param {{apiKey:string, kind?:string, name?:string, profile?:string, image?:string, uiLang?:string, onStage?:Function}} opts
+   *        kind is the role's id. image is base64 JPEG without the "data:" prefix, or ''.
    * @returns {{promise: Promise<object>, cancel: Function}}
    *        Resolves the sheet. Rejects { kind, reason, said }: kind is one of
    *        the engine's error kinds, or 'timeout', 'no_result', 'cancelled'.
    */
   function read(opts) {
     const appLanguage = opts.uiLang === 'th' ? 'Thai' : 'English';
+    const role = roleOf(opts.kind);
     const rungs = [];
     [MODEL, FALLBACK].filter(Boolean).forEach((model) => {
       rungs.push({ model: model, blocking: true });
@@ -208,7 +247,7 @@
       const decl = {
         name: SAVE_TOOL,
         description: 'Save the character you worked out. Call this exactly once, as soon as you have read the profile and looked at the picture.',
-        parameters: schema(appLanguage)
+        parameters: schema(appLanguage, role)
       };
       if (r.blocking) decl.behavior = 'BLOCKING';
       return {
@@ -217,7 +256,7 @@
           responseModalities: ['AUDIO'],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VA.voices.safe } } }
         },
-        systemInstruction: { parts: [{ text: designerInstruction(opts, appLanguage) }] },
+        systemInstruction: { parts: [{ text: designerInstruction(opts, appLanguage, role) }] },
         tools: [{ functionDeclarations: [decl] }],
         outputAudioTranscription: {}
       };
@@ -397,7 +436,9 @@
     L.push('', '# The friend you are talking to');
     L.push(o.friendName
       ? '- Your friend likes to be called ' + o.friendName + '.'
-      : '- You do not know your friend\'s name yet. Ask once, early on, in a natural way.');
+      : o.memories.length
+        ? '- If nothing below says what to call your friend, ask once, early on, in a natural way.'
+        : '- You do not know your friend\'s name yet. Ask once, early on, in a natural way.');
     if (o.memories.length) {
       L.push('- What you remember about them from earlier calls:');
       o.memories.forEach((m) => L.push('  - ' + m));
@@ -444,7 +485,9 @@
     L.push('', '# เพื่อนที่คุณกำลังคุยด้วย');
     L.push(o.friendName
       ? '- เพื่อนชอบให้เรียกว่า ' + o.friendName
-      : '- คุณยังไม่รู้ชื่อเพื่อน ให้ถามหนึ่งครั้งตอนต้นสาย อย่างเป็นธรรมชาติ');
+      : o.memories.length
+        ? '- ถ้ารายการด้านล่างไม่ได้บอกว่าควรเรียกเพื่อนว่าอะไร ให้ถามหนึ่งครั้งตอนต้นสาย อย่างเป็นธรรมชาติ'
+        : '- คุณยังไม่รู้ชื่อเพื่อน ให้ถามหนึ่งครั้งตอนต้นสาย อย่างเป็นธรรมชาติ');
     if (o.memories.length) {
       L.push('- สิ่งที่คุณจำได้เกี่ยวกับเพื่อนจากการคุยครั้งก่อน:');
       o.memories.forEach((m) => L.push('  - ' + m));
@@ -493,6 +536,7 @@
       remembered: 'จดไว้แล้ว คุยต่อได้เลย ไม่ต้องบอกเพื่อนว่าจด',
       rememberBad: 'ยังไม่มีอะไรให้จด ส่งประโยคสั้นๆ หนึ่งประโยคมา',
       known: 'เรื่องนี้จดไว้อยู่แล้ว คุยต่อได้เลย',
+      rememberFailed: 'จดไม่ได้ เพราะที่เก็บข้อมูลของเบราว์เซอร์นี้เต็ม ให้คุยต่อ และบอกเพื่อนสั้นๆ ครั้งเดียวได้ว่าครั้งหน้าคุณอาจจำเรื่องนี้ไม่ได้',
       time: 'ดูวันที่ เวลา และวันในสัปดาห์ที่ถูกต้องของตอนนี้ เรียกทุกครั้งก่อนพูดถึงเวลาหรือวันที่ ห้ามเดา',
       end: 'วางสาย เรียกหลังจากบอกลาแล้วเท่านั้น เมื่อเพื่อนบอกลาหรือขอวางสายอย่างชัดเจน หรือเมื่อแอปบอกว่าหมดเวลา',
       ended: 'ถ้ายังไม่ได้บอกลา ให้บอกลาหนึ่งประโยคตอนนี้ ถ้าบอกแล้วไม่ต้องพูดอะไรอีก'
@@ -502,6 +546,7 @@
       remembered: 'Saved. Carry on with the conversation and do not say that you saved it.',
       rememberBad: 'There was nothing to save. Send one short sentence.',
       known: 'You already had that. Carry on.',
+      rememberFailed: 'It could not be saved: this browser\'s storage is full. Carry on, and you may say once, briefly, that you might not remember this next time.',
       time: 'Get the exact local date, time and weekday. Call this every time before you mention the time or today\'s date. Never guess.',
       end: 'Hang up. Call this only after you have said goodbye, when your friend clearly says goodbye or asks to stop, or when the app tells you the time is up.',
       ended: 'If you have not said goodbye yet, say it now in one sentence. Otherwise say nothing more.'
@@ -515,7 +560,9 @@
         run(args, ctx) {
           const fact = text(args.fact, 200);
           if (!fact) return { error: T.rememberBad };
-          return ctx.remember(fact) ? { saved: true, instruction: T.remembered } : { saved: false, instruction: T.known };
+          const r = ctx.remember(fact);      // saved | known | failed
+          if (r === 'saved') return { saved: true, instruction: T.remembered };
+          return r === 'known' ? { saved: false, instruction: T.known } : { error: T.rememberFailed };
         }
       },
       {
@@ -545,38 +592,60 @@
     ];
   }
 
+  addRole({
+    id: 'artist',
+    rank: 20,
+    icon: 'music',
+    needsInput: true,
+    persona: (artist, o, th) => (th ? personaThai(artist, o) : personaEnglish(artist, o)),
+    greeting: greeting,
+    tools: tools
+  });
+
   /**
-   * The agent for one call with a saved artist.
+   * The agent for one call with a saved character.
    * @param {object} artist                      as kept by VA.store
    * @param {{friendName?:string}} [opts]
    */
   function build(artist, opts) {
+    const role = roleOf(artist.kind);
     const s = artist.sheet;
     const th = /^th\b/i.test(s.languageCode);
     const lang = language(s.languageCode, s.languageName);
-    const o = {
-      friendName: text(opts && opts.friendName, 40),
-      firstCall: !(artist.calls > 0),
-      memories: (artist.memories || []).map((m) => text(m.text, 200)).filter(Boolean).slice(-MEMORY_MAX),
-      profile: block(artist.profile, PROFILE_MAX),
+    const friendName = text(opts && opts.friendName, 40);
+    const firstCall = !(artist.calls > 0);
+    const facts = (a) => ({
+      friendName: friendName,
+      firstCall: firstCall,
+      memories: (a.memories || []).map((m) => text(m.text, 200)).filter(Boolean).slice(-MEMORY_MAX),
+      profile: block(a.profile, PROFILE_MAX),
       language: th ? 'ภาษาไทย' : lang.name
-    };
+    });
+    // The record as it is stored now: things saved during a call must still be
+    // known after a reconnect that starts blank.
+    const stored = () => (VA.store && VA.store.artists.get(artist.id)) || artist;
+    const base = th ? NOTICES.th : NOTICES.en;
+    const own = role.notices ? role.notices(th) : null;
     return {
       id: artist.id,
       name: artist.name,
+      kind: role.id,
       model: MODEL,
       fallbackModel: FALLBACK,
       voice: artist.voice || VA.voices.pick({ gender: s.gender, leaning: s.leaning, ageYears: s.ageYears, ageGroup: s.ageGroup, style: s.voiceStyle }).voice,
       language: lang.supported ? lang.code : '',     // sent to Google as languageCode
       respondIn: respondIn(lang.name.toUpperCase()),
-      silenceMs: 700,
+      silenceMs: role.silenceMs || 700,
       maxMinutes: MAX_MINUTES,
-      persona: th ? personaThai(artist, o) : personaEnglish(artist, o),
-      greeting: greeting(artist, o, th),
-      tools: tools(th),
-      N: th ? NOTICES.th : NOTICES.en
+      // Written afresh for every connection (see buildInstruction in app.js).
+      persona: () => { const a = stored(); return role.persona(a, facts(a), th); },
+      greeting: role.greeting(artist, facts(artist), th),
+      tools: role.tools(th),
+      N: own ? Object.assign({}, base, own) : base
     };
   }
+
+  VA.roles = { add: addRole, get: roleOf, list: roleList };
 
   VA.persona = {
     read: read,
@@ -587,7 +656,9 @@
     languages: LANGS,
     PROFILE_MAX: PROFILE_MAX,
     MEMORY_MAX: MEMORY_MAX,
-    SAVE_TOOL: SAVE_TOOL
+    SAVE_TOOL: SAVE_TOOL,
+    // For the files that add a role.
+    kit: { text: text, block: block, quoted: quoted, ageWords: ageWords, NOTE: NOTE, END_TOOL: END_TOOL, SAVE_TOOL: SAVE_TOOL, NOTICES: NOTICES }
   };
   VA.agent = { build: build, NOTE: NOTE, END_TOOL: END_TOOL, MODEL: MODEL, FALLBACK: FALLBACK, MAX_MINUTES: MAX_MINUTES };
 })();

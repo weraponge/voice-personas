@@ -1,5 +1,5 @@
 /*
- * Backstage: a dark stage with the artist in the light.
+ * Backstage: a dark stage with the character in the light.
  * Restyle through the tokens below.
  */
 :root {
@@ -104,7 +104,7 @@ main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 8px cla
 .label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 650; font-size: .93rem; }
 .label em { font-style: normal; font-weight: 400; color: var(--muted); font-size: .85rem; }
 .label > span:first-child { display: inline-flex; gap: 8px; align-items: baseline; }
-input[type="text"], input[type="password"], input[type="number"], select, textarea {
+input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
   width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line-2);
   background: rgba(8, 6, 14, .6); color: var(--text);
 }
@@ -138,10 +138,13 @@ h2 { font-size: 1.05rem; letter-spacing: -.005em; }
 .how b { display: block; font-size: .95rem; }
 .how span { color: var(--muted); font-size: .86rem; }
 .hero-art { display: grid; place-items: center; }
+.posters { position: relative; width: min(100%, 330px); }
 .poster {
-  position: relative; width: min(100%, 330px); aspect-ratio: 4 / 5; border-radius: 30px; overflow: hidden;
+  position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 30px; overflow: hidden;
   transform: rotate(3deg); box-shadow: 0 30px 80px rgba(155, 140, 255, .28), 0 0 0 1px rgba(255, 255, 255, .1);
 }
+/* A second character peeking out behind the first */
+.poster.back { position: absolute; inset: 0; transform: rotate(-9deg) translate(-17%, 2%) scale(.9); filter: brightness(.82) saturate(.95); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
 .poster img { width: 100%; height: 100%; object-fit: cover; }
 .poster-tag {
   position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 10px;
@@ -349,14 +352,71 @@ q { color: var(--text); }
 }
 .toast.bad { background: #ffd9d9; color: #4a0f17; }
 
+/* ── Roles ── */
+.role-pick { display: grid; gap: 10px; margin: 8px 0 20px; }
+.role-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.role-opt {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center; text-align: left; padding: 14px 16px;
+  border-radius: 20px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03); color: var(--text); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.role-opt:hover { border-color: #5a4d80; background: rgba(255, 255, 255, .06); }
+.role-ico { grid-row: span 2; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(155, 140, 255, .16); color: var(--accent-2); }
+.role-ico .ico { width: 24px; height: 24px; }
+.role-opt b { font-size: 1.05rem; }
+.role-desc { color: var(--muted); font-size: .9rem; }
+.role-opt[aria-pressed="true"] { border-color: var(--accent); background: linear-gradient(135deg, rgba(255, 106, 169, .12), rgba(155, 140, 255, .12)); box-shadow: inset 0 0 0 1px var(--accent); }
+.role-opt[aria-pressed="true"] .role-ico { background: var(--grad); color: var(--ink); }
+.label-links { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+.card-kind { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(14, 11, 22, .72); backdrop-filter: blur(8px); font-weight: 650; font-size: .8rem; }
+.card-kind .ico { width: 1.1em; height: 1.1em; color: var(--accent-2); }
+.card-meta .today { background: rgba(95, 224, 173, .22); color: #d9fff0; }
+
+/* ── The notebook ── */
+.book { display: grid; gap: 16px; }
+.box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.box-date { color: var(--muted); font-size: .92rem; text-align: right; }
+.today-box { border-color: rgba(155, 140, 255, .42); background: linear-gradient(135deg, rgba(155, 140, 255, .14), rgba(122, 168, 255, .08)); }
+.days { display: grid; gap: 14px; }
+.day { display: grid; gap: 6px; }
+.day-name { margin: 0; font-size: .92rem; font-weight: 700; color: #e3ddff; }
+.rows { display: grid; gap: 6px; }
+.rows:empty, .days:empty { display: none; }
+.entry { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 6px 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); }
+.entry-when { flex: none; min-width: 5.4em; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .93rem; color: var(--accent-2); }
+.entry-what { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.entry-what b { font-weight: 600; }
+.entry-what small { color: var(--muted); font-size: .84rem; }
+.entry-what small.late { color: var(--warn); font-weight: 650; }
+.note-text { white-space: pre-wrap; }
+.row-acts { display: inline-flex; flex: none; }
+.row-acts .btn.icon { width: 36px; min-height: 36px; }
+.tick { flex: none; width: 26px; height: 26px; padding: 0; border-radius: 9px; border: 2px solid var(--line-2); background: transparent; color: transparent; display: grid; place-items: center; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.tick .ico { width: 16px; height: 16px; stroke-width: 3; }
+.tick:hover { border-color: var(--ok); }
+.tick[aria-checked="true"] { background: var(--ok); border-color: var(--ok); color: #06281c; }
+.entry.is-done .entry-what b { text-decoration: line-through; color: var(--muted); }
+.entry.is-over .entry-when, .entry.is-over .entry-what b { color: var(--muted); }
+.past .entry { background: transparent; border: 1px dashed var(--line); }
+.past .entry-when, .past .day-name { color: var(--muted); }
+
+/* What was just written down, over the call for a few seconds */
+.call > .noted { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 2; display: grid; gap: 8px; justify-items: center; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+.noted li { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border-radius: 999px; background: rgba(18, 48, 40, .82); border: 1px solid rgba(95, 224, 173, .5); color: #d9fff0; font-size: .9rem; font-weight: 600; backdrop-filter: blur(10px); animation: noted 9s ease forwards; }
+.noted li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.noted .ico { color: var(--ok); }
+@keyframes noted { 0% { opacity: 0; translate: 0 -8px; } 5%, 88% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 0; } }
+
 /* ── Smaller screens ── */
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-art { order: -1; }
-  .poster { width: min(62vw, 250px); }
+  .posters { width: min(62vw, 250px); }
   .create-grid, .sheet-grid { grid-template-columns: minmax(0, 1fr); }
   .drop, .portrait { max-width: 320px; width: 100%; margin: 0 auto; }
   .portrait-card { position: static; }
+  /* A character with a notebook: a small picture, so that today is near the top. */
+  .artist.has-book .portrait { max-width: 168px; border-radius: 22px; }
 }
 @media (max-width: 600px) {
   .top { padding-block: 10px; }
@@ -372,6 +432,13 @@ q { color: var(--text); }
   .card-go span { display: none; }
   .card-go { padding: 8px; }
   .box { padding: 16px; }
+  /* A schedule entry: the time on its own line, so the title has the width. */
+  .entry.timed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-block: 10px; }
+  .entry.timed .entry-when { grid-area: 1 / 1; min-width: 0; font-size: .86rem; }
+  .entry.timed .entry-what { grid-area: 2 / 1; }
+  .entry.timed .row-acts { grid-area: 1 / 2 / span 2; align-self: center; }
+  .card-kind { top: 10px; left: 10px; padding: 4px 9px; font-size: .74rem; }
+  .role-opts { grid-template-columns: minmax(0, 1fr); }
   .two, .three { grid-template-columns: minmax(0, 1fr); }
   .sheet-dialog { padding: 20px; border-radius: 22px; }
   .sheet-actions .btn { flex: 1 1 auto; }

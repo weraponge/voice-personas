@@ -1,12 +1,13 @@
 /*
  * What this app keeps, all of it in this browser on this device:
  *
- *   aa.artists    the artists: picture, profile, character sheet, voice, and
- *                 what each one remembers about the user (localStorage)
+ *   aa.artists    the characters, whatever their role: picture, profile,
+ *                 character sheet, voice, what each one remembers about the
+ *                 user, and the notebook of a role that keeps one (localStorage)
  *   aa.settings   the name the user likes to be called
  *
- * There is no server. Pictures and profiles are sent only to Google, when an
- * artist is being worked out and during a call.
+ * There is no server. Pictures, profiles and notebooks are sent only to Google,
+ * when a character is being worked out and during a call.
  */
 (function () {
   'use strict';

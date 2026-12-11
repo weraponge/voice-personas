@@ -39,6 +39,12 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-7l-6 16l-2.500-6.500z"/></symbol>
     <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 10v4M8 6.500v11M12 4v16M16 7.500v9M20 10v4"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4l-6 4V5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3.5 13h17"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7l1.8 1.8L9 5.5M4 16l1.8 1.8L9 14.5M12.5 7.5H20M12.5 16.5H20"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v10l-5 5H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 20v-4a1 1 0 0 1 1-1h4M8.5 9h7M8.5 12.5h4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
   </svg>
 
   <div class="app" id="app" data-view="home" data-state="idle">
@@ -60,29 +66,33 @@
 
     <main id="main">
 
-      <!-- ── Home: the artists ── -->
+      <!-- ── Home: the characters ── -->
       <section class="view home" id="viewHome" aria-labelledby="homeTitle">
         <div class="hero" id="hero">
           <div class="hero-copy">
-            <p class="kicker" data-t="home.kicker">AI artists, in their own voice</p>
-            <h1 id="homeTitle" data-t="home.title">Meet your AI artist, and just talk</h1>
-            <p class="lead" data-t="home.lead">Add a picture and a profile. Gemini Live works out who they are, a voice is chosen to fit, and they talk with you like a friend, in their own language.</p>
+            <p class="kicker" data-t="home.kicker">Voices with a character, a memory and a job</p>
+            <h1 id="homeTitle" data-t="home.title">AI characters who talk with you, and remember</h1>
+            <p class="lead" data-t="home.lead">Set up a secretary who keeps your notes, to-dos and schedule, or an artist who talks with you like a friend.</p>
             <div class="row">
-              <button class="btn primary big" id="btnNew" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="home.new">New artist</span></button>
-              <button class="btn big" id="btnSample" type="button" data-t="home.sample">Try a sample artist</button>
+              <button class="btn primary big" id="btnNew" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="home.new">New character</span></button>
+              <button class="btn big" id="btnSample" type="button" data-t="home.sample">Try a sample secretary</button>
             </div>
+            <button class="link" id="btnSample2" type="button" data-t="home.sample2">or try a sample artist</button>
             <ol class="how">
-              <li><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg><div><b data-t="home.how1">Picture and profile</b><span data-t="home.how1d">You add what you have</span></div></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg><div><b data-t="home.how1">Pick a role</b><span data-t="home.how1d">Secretary or artist, more to come</span></div></li>
               <li><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><div><b data-t="home.how2">Character and voice</b><span data-t="home.how2d">Worked out for you</span></div></li>
-              <li><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><div><b data-t="home.how3">A real conversation</b><span data-t="home.how3d">By voice, like friends</span></div></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><div><b data-t="home.how3">A real conversation</b><span data-t="home.how3d">By voice, in your language</span></div></li>
             </ol>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <div class="poster">
-              <img src="img/sample-artist.svg" alt="" width="320" height="400">
-              <div class="poster-tag">
-                <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
-                <span data-t="home.posterTag">speaking…</span>
+            <div class="posters">
+              <div class="poster back"><img src="img/sample-artist.svg" alt="" width="320" height="400"></div>
+              <div class="poster">
+                <img src="img/sample-secretary.svg" alt="" width="320" height="400">
+                <div class="poster-tag">
+                  <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span data-t="home.posterTag">speaking…</span>
+                </div>
               </div>
             </div>
           </div>
@@ -92,25 +102,30 @@
           <svg class="ico" aria-hidden="true"><use href="#i-key"/></svg>
           <div>
             <b data-t="home.needKey">Connect a Google API key first</b>
-            <span data-t="home.needKeyBody">Your artists speak through Google's Gemini with your own key. It is free to create and takes two minutes.</span>
+            <span data-t="home.needKeyBody">Your characters speak through Google's Gemini with your own key. It is free to create and takes two minutes.</span>
           </div>
           <button class="btn small" id="btnNeedKey" type="button" data-t="home.needKeyBtn">Set up the key</button>
         </div>
 
         <div class="roster-wrap" id="rosterWrap" hidden>
           <div class="roster-head">
-            <h2 data-t="home.roster">Your artists</h2>
-            <button class="btn primary small" id="btnNew2" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="home.new">New artist</span></button>
+            <h2 data-t="home.roster">Your characters</h2>
+            <button class="btn primary small" id="btnNew2" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="home.new">New character</span></button>
           </div>
           <ul class="roster" id="roster"></ul>
         </div>
       </section>
 
-      <!-- ── New artist ── -->
+      <!-- ── New character. The wording follows the role that is picked (app.js, setCreateKind). ── -->
       <section class="view create" id="viewCreate" aria-labelledby="createTitle">
         <button class="back" id="btnCreateBack" type="button"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span data-t="create.back">Back</span></button>
-        <h1 id="createTitle" data-t="create.title">New artist</h1>
-        <p class="lead" data-t="create.lead">Add the picture and the profile. Name, personality, language and voice are worked out from them.</p>
+        <h1 id="createTitle" data-t="create.title.secretary">New secretary</h1>
+        <div class="role-pick" role="group" aria-labelledby="rolePickLabel">
+          <p class="label" id="rolePickLabel" data-t="role.pick">What will they be for you?</p>
+          <div class="role-opts" id="roleOpts"></div>
+          <p class="fine" data-t="role.soon">More roles are on the way: a companion, a teacher, a memory helper.</p>
+        </div>
+        <p class="lead" id="createLead" data-t="create.lead.secretary">Say what kind of secretary you want, or leave everything empty and get a good one.</p>
 
         <div class="create-grid">
           <div class="drop-col">
@@ -132,20 +147,23 @@
           <div class="fields">
             <label class="field">
               <span class="label"><span data-t="create.name">Name</span> <em data-t="create.optional">optional</em></span>
-              <input type="text" id="fName" maxlength="60" autocomplete="off" data-t-ph="create.namePh" placeholder="Leave empty if the name is in the profile">
+              <input type="text" id="fName" maxlength="60" autocomplete="off" data-t-ph="create.namePh.secretary" placeholder="Leave empty and a name is chosen">
             </label>
             <div class="field">
               <span class="label">
-                <label for="fProfile" data-t="create.profile">Profile</label>
-                <button class="link" id="btnProfileFile" type="button"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span data-t="create.profileLoad">Load a text file</span></button>
+                <label for="fProfile" id="fProfileLabel" data-t="create.profile.secretary">About your secretary</label>
+                <span class="label-links">
+                  <button class="link" id="btnCreateSample" type="button"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span data-t="create.sample">Fill in a sample</span></button>
+                  <button class="link" id="btnProfileFile" type="button"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span data-t="create.profileLoad">Load a text file</span></button>
+                </span>
               </span>
-              <textarea id="fProfile" rows="13" spellcheck="false" data-t-ph="create.profilePh" placeholder="Paste everything you have about this artist."></textarea>
+              <textarea id="fProfile" rows="11" spellcheck="false" data-t-ph="create.profilePh.secretary" placeholder="For example: calm and precise, a little formal."></textarea>
               <span class="count" id="profileCount"></span>
             </div>
             <input type="file" id="profileFile" accept=".txt,.md,.markdown,.json,.csv,.yaml,.yml,text/plain" hidden>
             <p class="note" id="createNote" role="alert"></p>
-            <button class="btn primary big wide" id="btnRead" type="button"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span data-t="create.read">Bring to life</span></button>
-            <p class="fine" data-t="create.fine">For AI artists and original characters. Do not upload a real person's picture or profile without their permission. The picture and the profile are sent to Google's Gemini with your key.</p>
+            <button class="btn primary big wide" id="btnRead" type="button"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span id="btnReadLabel" data-t="create.read.secretary">Set up my secretary</span></button>
+            <p class="fine" id="createFine" data-t="create.fine.secretary">What you write here is sent to Google's Gemini with your key.</p>
           </div>
         </div>
       </section>
@@ -157,10 +175,10 @@
           <svg class="ico scan-empty" id="readNoImg" aria-hidden="true"><use href="#i-spark"/></svg>
           <span class="scan-line" aria-hidden="true"></span>
         </div>
-        <h1 id="readTitle" data-t="read.title">Getting to know your artist…</h1>
+        <h1 id="readTitle"></h1>
         <ol class="read-steps" id="readSteps">
           <li id="rsConnect"><span class="dot"></span><span data-t="read.s1">Connecting to Gemini Live</span></li>
-          <li id="rsLook"><span class="dot"></span><span data-t="read.s2">Looking at the picture and reading the profile</span></li>
+          <li id="rsLook"><span class="dot"></span><span id="rsLookText" data-t="read.s2">Looking at the picture and reading the profile</span></li>
           <li id="rsVoice"><span class="dot"></span><span data-t="read.s3">Choosing a voice that fits</span></li>
         </ol>
         <p class="note bad" id="readNote" role="alert"></p>
@@ -172,9 +190,9 @@
         <button class="btn quiet" id="btnReadCancel" type="button" data-t="read.cancel">Cancel</button>
       </section>
 
-      <!-- ── One artist: the character sheet ── -->
+      <!-- ── One character: the notebook (if the role keeps one) and the character sheet ── -->
       <section class="view artist" id="viewArtist" aria-labelledby="aName">
-        <button class="back" id="btnArtistBack" type="button"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span data-t="artist.back">All artists</span></button>
+        <button class="back" id="btnArtistBack" type="button"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg><span data-t="artist.back">All characters</span></button>
 
         <!-- What happened on the call that just ended -->
         <div class="after" id="afterCall" role="status" hidden>
@@ -192,7 +210,7 @@
             <p class="fine center" data-t="artist.talkHint">Uses your microphone. Headphones give the clearest sound.</p>
           </aside>
 
-          <div class="sheet">
+          <div class="sheet" id="sheet">
             <header class="sheet-head">
               <p class="kicker" id="aRole"></p>
               <h1 id="aName"></h1>
@@ -201,7 +219,51 @@
               <p class="notice" id="aNotice" hidden></p>
             </header>
 
-            <section class="box voice-box" aria-labelledby="voiceTitle">
+            <!-- The notebook, for roles that keep one (notebook-ui.js) -->
+            <div class="book" id="book" hidden>
+              <section class="box today-box" aria-labelledby="todayTitle">
+                <div class="box-head">
+                  <h2 id="todayTitle"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span data-t="book.today">Today</span></h2>
+                  <span class="box-date" id="todayDate"></span>
+                </div>
+                <p class="muted" id="todayEmpty" data-t="book.todayEmpty">Nothing on today, and nothing overdue.</p>
+                <ul class="rows" id="todayList"></ul>
+              </section>
+
+              <section class="box" aria-labelledby="scheduleTitle">
+                <div class="box-head">
+                  <h2 id="scheduleTitle"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span data-t="book.schedule">Schedule</span></h2>
+                  <button class="btn small" id="btnAddEvent" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
+                </div>
+                <p class="muted" id="scheduleEmpty"></p>
+                <div class="days" id="scheduleList"></div>
+                <button class="link" id="btnEarlier" type="button" hidden></button>
+                <div class="days past" id="earlierList" hidden></div>
+              </section>
+
+              <section class="box" aria-labelledby="tasksTitle">
+                <div class="box-head">
+                  <h2 id="tasksTitle"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span data-t="book.tasks">To-dos</span></h2>
+                  <button class="btn small" id="btnAddTask" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
+                </div>
+                <p class="muted" id="tasksEmpty"></p>
+                <ul class="rows" id="taskList"></ul>
+                <button class="link" id="btnDone" type="button" hidden></button>
+                <ul class="rows past" id="doneList" hidden></ul>
+              </section>
+
+              <section class="box" aria-labelledby="notesTitle">
+                <div class="box-head">
+                  <h2 id="notesTitle"><svg class="ico" aria-hidden="true"><use href="#i-note"/></svg><span data-t="book.notes">Notes</span></h2>
+                  <button class="btn small" id="btnAddNote" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="book.add">Add</span></button>
+                </div>
+                <p class="muted" id="notesEmpty"></p>
+                <ul class="rows" id="noteList"></ul>
+                <button class="link" id="btnMoreNotes" type="button" hidden></button>
+              </section>
+            </div>
+
+            <section class="box voice-box" id="secVoice" aria-labelledby="voiceTitle">
               <div class="voice-now">
                 <span class="voice-ico"><svg class="ico" aria-hidden="true"><use href="#i-voice"/></svg></span>
                 <div>
@@ -232,11 +294,11 @@
               <p class="fine" id="aGreetingWrap"><span data-t="artist.greeting">Says hello with:</span> <q id="aGreeting"></q></p>
             </section>
             <section class="box" id="secStory">
-              <h2 data-t="artist.story">Story</h2>
+              <h2 id="aStoryTitle" data-t="artist.story.artist">Story</h2>
               <p id="aStory"></p>
             </section>
             <section class="box" id="secTopics">
-              <h2 data-t="artist.topics">Loves to talk about</h2>
+              <h2 id="aTopicsTitle" data-t="artist.topics.artist">Loves to talk about</h2>
               <ul class="chips soft" id="aTopics"></ul>
             </section>
             <section class="box" id="secLook">
@@ -249,9 +311,10 @@
               <ul class="memories" id="aMemories"></ul>
             </section>
 
-            <div class="row sheet-actions">
+            <div class="row sheet-actions" id="sheetActions">
               <button class="btn" id="btnEdit" type="button"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg><span data-t="artist.edit">Edit</span></button>
               <button class="btn" id="btnReread" type="button"><svg class="ico" aria-hidden="true"><use href="#i-refresh"/></svg><span data-t="artist.reread">Read the profile again</span></button>
+              <button class="btn" id="btnBookSave" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-t="book.save">Save the notebook as a file</span></button>
               <button class="btn quiet danger" id="btnDelete" type="button"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg><span data-t="artist.delete">Delete</span></button>
             </div>
           </div>
@@ -264,6 +327,8 @@
         <div class="call-top">
           <span class="clock" id="clock" role="timer" data-t-label="call.clock" aria-label="Call length">00:00</span>
         </div>
+        <!-- What was just written down, shown for a few seconds (app.js, showNoted) -->
+        <ul class="noted" id="noted" role="log" aria-live="polite"></ul>
         <div class="stage">
           <div class="presence">
             <span class="ring" aria-hidden="true"></span>
@@ -313,14 +378,14 @@
     </main>
 
     <footer class="foot" id="foot">
-      <p data-t="foot.privacy">Pictures, profiles and what your artists remember are kept in this browser on this device. They are sent only to Google's Gemini, with your own key.</p>
+      <p data-t="foot.privacy">Pictures, profiles, notebooks and what your characters remember are kept in this browser on this device. They are sent only to Google's Gemini, with your own key.</p>
     </footer>
   </div>
 
   <!-- ── The API key ── -->
   <dialog class="sheet-dialog" id="keyDialog" aria-labelledby="keyTitle">
     <h2 id="keyTitle" data-t="key.title">Your Google API key</h2>
-    <p data-t="key.intro">Your artists think and speak through Google's Gemini, using your own key. A key is a long code that tells Google whose account is being used. It stays in this browser and is sent only to Google.</p>
+    <p data-t="key.intro">Your characters think and speak through Google's Gemini, using your own key. A key is a long code that tells Google whose account is being used. It stays in this browser and is sent only to Google.</p>
     <ol>
       <li><span data-t="key.step1a">Open</span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> <span data-t="key.step1b">and sign in with a Google account.</span></li>
       <li data-t="key.step2">Press Create API key, then copy the key.</li>
@@ -346,27 +411,27 @@
   <dialog class="sheet-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle" data-t="settings.title">Settings</h2>
     <label class="field">
-      <span class="label" data-t="settings.friend">What should your artists call you?</span>
+      <span class="label" data-t="settings.friend">What should they call you?</span>
       <input id="friendName" type="text" maxlength="40" autocomplete="off" data-t-ph="settings.friendPh" placeholder="A name or nickname">
       <span class="fine" data-t="settings.friendHint">Leave it empty and they will ask you on the first call.</span>
     </label>
     <div class="danger-zone">
       <b data-t="settings.wipe">Delete everything</b>
-      <span data-t="settings.wipeBody">Removes every artist, picture, profile and memory from this browser. Your API key is kept.</span>
-      <button class="btn quiet danger small" id="btnWipe" type="button" data-t="settings.wipeBtn">Delete all artists</button>
+      <span data-t="settings.wipeBody">Removes every character, with pictures, profiles, notebooks and memories, from this browser. Your API key is kept.</span>
+      <button class="btn quiet danger small" id="btnWipe" type="button" data-t="settings.wipeBtn">Delete all characters</button>
     </div>
     <div class="row">
       <button class="btn primary" id="btnSettingsClose" type="button" data-t="common.done">Done</button>
     </div>
   </dialog>
 
-  <!-- ── Edit an artist ── -->
+  <!-- ── Edit a character. Some labels follow the role (app.js, openEdit). ── -->
   <dialog class="sheet-dialog wide" id="editDialog" aria-labelledby="editTitle">
-    <h2 id="editTitle" data-t="edit.title">Edit the artist</h2>
+    <h2 id="editTitle"></h2>
     <form id="editForm" novalidate>
       <div class="two">
         <label class="field"><span class="label" data-t="edit.name">Name</span><input id="eName" type="text" maxlength="60" autocomplete="off"></label>
-        <label class="field"><span class="label" data-t="edit.role">Kind of artist</span><input id="eRole" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field"><span class="label" id="eRoleLabel" data-t="edit.role.artist">Kind of artist</span><input id="eRole" type="text" maxlength="120" autocomplete="off"></label>
       </div>
       <label class="field"><span class="label" data-t="edit.tagline">One line about them</span><input id="eTagline" type="text" maxlength="160" autocomplete="off"></label>
       <div class="three">
@@ -385,13 +450,34 @@
       <label class="field"><span class="label" data-t="edit.talks">How they talk</span><textarea id="eTalks" rows="3" maxlength="500"></textarea></label>
       <label class="field"><span class="label"><span data-t="edit.ownWords">In their own words</span> <em data-t="edit.inTheirLanguage">in their language</em></span><textarea id="eOwn" rows="3" maxlength="700"></textarea></label>
       <label class="field"><span class="label"><span data-t="edit.greeting">First hello</span> <em data-t="edit.inTheirLanguage">in their language</em></span><textarea id="eGreeting" rows="2" maxlength="300"></textarea></label>
-      <label class="field"><span class="label" data-t="edit.story">Story</span><textarea id="eStory" rows="3" maxlength="700"></textarea></label>
-      <label class="field"><span class="label"><span data-t="edit.topics">Loves to talk about</span> <em data-t="edit.commas">separate with commas</em></span><input id="eTopics" type="text" maxlength="400" autocomplete="off"></label>
+      <label class="field"><span class="label" id="eStoryLabel" data-t="edit.story.artist">Story</span><textarea id="eStory" rows="3" maxlength="700"></textarea></label>
+      <label class="field"><span class="label"><span id="eTopicsLabel" data-t="edit.topics.artist">Loves to talk about</span> <em data-t="edit.commas">separate with commas</em></span><input id="eTopics" type="text" maxlength="400" autocomplete="off"></label>
       <label class="field"><span class="label" data-t="edit.profile">Written profile</span><textarea id="eProfile" rows="6" spellcheck="false"></textarea></label>
       <p class="note" id="editNote" role="alert"></p>
       <div class="row">
         <button class="btn primary" type="submit" data-t="common.save">Save</button>
         <button class="btn quiet" id="btnEditCancel" type="button" data-t="common.cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ── A notebook entry: a schedule entry, a to-do or a note (notebook-ui.js) ── -->
+  <dialog class="sheet-dialog" id="itemDialog" aria-labelledby="itemTitle">
+    <h2 id="itemTitle"></h2>
+    <form id="itemForm" novalidate>
+      <label class="field"><span class="label" id="iTextLabel"></span><textarea id="iText" rows="3" maxlength="600"></textarea></label>
+      <div class="two" id="iWhen">
+        <label class="field"><span class="label"><span id="iDateLabel"></span> <em id="iDateOptional" data-t="create.optional">optional</em></span><input id="iDate" type="date"></label>
+        <label class="field" id="iTimeField"><span class="label"><span data-t="book.fTime">From</span> <em data-t="create.optional">optional</em></span><input id="iTime" type="time"></label>
+      </div>
+      <div class="two" id="iMore">
+        <label class="field"><span class="label"><span data-t="book.fEnd">Until</span> <em data-t="create.optional">optional</em></span><input id="iEnd" type="time"></label>
+        <label class="field"><span class="label"><span data-t="book.fPlace">Place</span> <em data-t="create.optional">optional</em></span><input id="iPlace" type="text" maxlength="120" autocomplete="off"></label>
+      </div>
+      <p class="note" id="itemNote" role="alert"></p>
+      <div class="row">
+        <button class="btn primary" type="submit" data-t="common.save">Save</button>
+        <button class="btn quiet" id="btnItemCancel" type="button" data-t="common.cancel">Cancel</button>
       </div>
     </form>
   </dialog>
@@ -412,9 +498,13 @@
   <script src="js/audio.js"></script>
   <script src="js/key.js"></script>
   <script src="js/text.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/store.js"></script>
+  <script src="js/notebook.js"></script>
   <script src="js/voices.js"></script>
   <script src="js/persona.js"></script>
+  <script src="js/secretary.js"></script>
+  <script src="js/notebook-ui.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

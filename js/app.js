@@ -1,11 +1,16 @@
 /*
  * The screens and the call.
  *
- * Reading order: helpers -> the key -> home -> new artist -> working out the
- * character -> the artist's page -> editing -> the call.
+ * Reading order: helpers -> the key -> home -> new character -> working out
+ * the character -> the character's page -> editing -> the call.
  *
- * Who an artist is and how they behave is in persona.js; the voices are in
- * voices.js; every sentence on screen is in text.js.
+ * What a character is and how it behaves on a call is in persona.js (roles,
+ * and the artist) and secretary.js; the notebook is in notebook.js and its
+ * part of the page in notebook-ui.js; the voices are in voices.js; every
+ * sentence on screen is in text.js.
+ *
+ * A saved character is called "artist" in this code whatever its role: that
+ * was the first role, and the stored data keeps the name.
  */
 (function () {
   'use strict';
@@ -14,7 +19,8 @@
   const t = VA.i18n.t;
   const store = VA.store;
   const vault = VA.keys.vault;
-  const $ = (id) => document.getElementById(id);
+  const ui = VA.ui;
+  const $ = ui.$, el = ui.el, icon = ui.icon, toast = ui.toast, confirmBox = ui.confirmBox;
   const app = $('app');
 
   const NOTE = VA.agent.NOTE;
@@ -23,63 +29,27 @@
   const WARN_MS = 2 * 60 * 1000;
   const CLOSING_MS = 30 * 1000;
   const IMAGE_SIDE = 768;               // longest side of the stored picture, in pixels
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SOON_MIN = 10;                  // a schedule entry this close is mentioned during a call
+  const NOTED_MS = 9000;                // how long a line about something written down stays on the call screen
 
-  /* ───────── Helpers ───────── */
-
-  function el(tag, cls, text) {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function icon(name) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'ico');
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', '#i-' + name);
-    svg.appendChild(use);
-    return svg;
-  }
+  /* ───────── Helpers (el, icon, toast and confirmBox are in ui.js) ───────── */
 
   const quote = (reason) => (reason ? t('err.googleSaid', { reason: reason }) : '');
 
-  let toastTimer = 0;
-  function toast(text, bad) {
-    const box = $('toast');
-    box.textContent = text;
-    box.classList.toggle('bad', !!bad);
-    box.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { box.hidden = true; }, bad ? 7000 : 3200);
-  }
+  /** The role of a saved character (see persona.js). Characters saved before there were roles are artists. */
+  const roleOf = (artist) => VA.roles.get(artist && artist.kind);
 
-  /**
-   * "Are you sure?" Resolves true when the user confirms.
-   * The answer is settled in the click itself. A dialog's own close event can
-   * arrive a frame later (much later in a background tab), and an answer that
-   * waited for it could be picked up by the next question.
-   */
-  let settleConfirm = null;   // answers the question on screen, if there is one
-  function confirmBox(title, body, yes) {
-    const dialog = $('confirmDialog');
-    if (settleConfirm) settleConfirm(false);
-    $('confirmTitle').textContent = title;
-    $('confirmBody').textContent = body;
-    $('btnConfirmYes').textContent = yes;
-    return new Promise((resolve) => {
-      const settle = (answer) => {
-        if (settleConfirm !== settle) return;
-        settleConfirm = null;
-        if (dialog.open) dialog.close();
-        resolve(answer);
-      };
-      settleConfirm = settle;
-      if (!dialog.open) dialog.showModal();
-      $('btnConfirmNo').focus();
-    });
+  /** The text key for this role ("create.title" -> "create.title.secretary"), or the artist's when the role has none of its own. */
+  function roleKey(key, kind) {
+    const own = key + '.' + kind;
+    return t(own) === own ? key + '.artist' : own;
+  }
+  const tr = (key, kind, vars) => t(roleKey(key, kind), vars);
+
+  /** Give an element another text key and fill it. It then follows the language like any marked element. */
+  function setT(node, key) {
+    node.dataset.t = key;
+    node.textContent = t(key);
   }
 
   /** The picture, or the first letter of the name when there is none. */
@@ -191,10 +161,20 @@
       pic.appendChild(img);
       pic.appendChild(initial);
       setPortrait(img, initial, a);
+      const role = roleOf(a);
+      const kind = el('span', 'card-kind');
+      kind.appendChild(icon(role.icon));
+      kind.appendChild(el('span', '', t('role.' + role.id)));
       const body = el('span', 'card-body');
       body.appendChild(el('b', '', a.name));
       body.appendChild(el('span', 'card-role', s.role || s.tagline || ''));
       const meta = el('span', 'card-meta');
+      if (role.notebook) {
+        // What needs attention today, seen without opening the page.
+        const now = VA.notebook.todayOf(a);
+        const n = now.events.length + now.tasks.length;
+        if (n) meta.appendChild(el('span', 'today', t('card.today', { n: n })));
+      }
       meta.appendChild(el('span', '', languageLabel(s.languageCode)));
       meta.appendChild(el('span', '', a.voice || autoVoice(s).voice));
       body.appendChild(meta);
@@ -202,6 +182,7 @@
       go.appendChild(icon('mic'));
       go.appendChild(el('span', '', t('card.talk')));
       open.appendChild(pic);
+      open.appendChild(kind);
       open.appendChild(body);
       open.appendChild(go);
       open.addEventListener('click', () => openArtist(a.id));
@@ -209,13 +190,13 @@
       list.appendChild(li);
     });
     if (all.length) {
-      // A last tile that invites the next artist.
+      // A last tile that invites the next character.
       const li = el('li', 'card');
       const add = el('button', 'card-add');
       add.type = 'button';
       add.appendChild(icon('plus'));
       add.appendChild(el('span', '', t('home.new')));
-      add.addEventListener('click', openCreate);
+      add.addEventListener('click', () => openCreate());
       li.appendChild(add);
       list.appendChild(li);
     }
@@ -229,9 +210,9 @@
     show('home');
   }
 
-  /* ───────── New artist ───────── */
+  /* ───────── New character ───────── */
 
-  const draft = { image: '', artistId: null };   // image: JPEG data URL, already made small
+  const draft = { image: '', kind: '' };   // image: JPEG data URL, already made small. kind: the role picked
 
   const readAsDataUrl = (file) => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -310,38 +291,83 @@
     $('profileCount').classList.toggle('over', n > max);
   }
 
-  function openCreate() {
+  /** The roles to choose from, as buttons. Their words are marked, so they follow the language. */
+  function buildRolePicker() {
+    const box = $('roleOpts');
+    box.textContent = '';
+    VA.roles.list().forEach((role) => {
+      const b = el('button', 'role-opt');
+      b.type = 'button';
+      b.dataset.kind = role.id;
+      b.setAttribute('aria-pressed', 'false');
+      const ico = el('span', 'role-ico');
+      ico.appendChild(icon(role.icon));
+      const name = el('b');
+      name.dataset.t = 'role.' + role.id;
+      const desc = el('span', 'role-desc');
+      desc.dataset.t = 'role.' + role.id + '.desc';
+      b.appendChild(ico);
+      b.appendChild(name);
+      b.appendChild(desc);
+      b.addEventListener('click', () => setCreateKind(role.id));
+      box.appendChild(b);
+    });
+  }
+
+  /** Dress the form for a role. Every sentence that differs by role is switched here. */
+  function setCreateKind(kind) {
+    const role = VA.roles.get(kind);
+    draft.kind = role.id;
+    $('createTitle').dataset.t = roleKey('create.title', role.id);
+    $('createLead').dataset.t = roleKey('create.lead', role.id);
+    $('fName').dataset.tPh = roleKey('create.namePh', role.id);
+    $('fProfileLabel').dataset.t = roleKey('create.profile', role.id);
+    $('fProfile').dataset.tPh = roleKey('create.profilePh', role.id);
+    $('btnReadLabel').dataset.t = roleKey('create.read', role.id);
+    $('createFine').dataset.t = roleKey('create.fine', role.id);
+    VA.i18n.apply($('viewCreate'));
+    document.querySelectorAll('#roleOpts .role-opt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === role.id)));
+    setCreateNote('');
+  }
+
+  /** kind: the role to start with; the first role when it is left out. */
+  function openCreate(kind) {
     draft.image = '';
-    draft.artistId = null;
     $('fName').value = '';
     $('fProfile').value = '';
     countProfile();
-    setCreateNote('');
     showDraftImage();
+    setCreateKind(kind || VA.roles.list()[0].id);
     show('create');
   }
 
-  async function openSample() {
-    openCreate();
-    const sample = VA.i18n.sample(VA.i18n.lang);
+  /** Put the picked role's sample character into the form. */
+  async function fillSample() {
+    const kind = draft.kind;
+    const sample = VA.i18n.sample(kind, VA.i18n.lang);
     $('fName').value = sample.name;
     $('fProfile').value = sample.profile;
     countProfile();
-    try {
-      draft.image = await shrink(sample.image);
-    } catch (e) {
-      draft.image = '';
-    }
+    let image = '';
+    try { image = await shrink(sample.image); } catch (e) { image = ''; }
+    if (draft.kind !== kind) return;       // another role was picked while the picture loaded
+    draft.image = image;
     showDraftImage();
-    setCreateNote(t('create.sampleReady'), 'good');
+    setCreateNote(tr('create.sampleReady', kind), 'good');
+  }
+
+  function openSample(kind) {
+    openCreate(kind);
+    fillSample();
   }
 
   function submitCreate() {
     const name = $('fName').value.trim();
     const profile = $('fProfile').value.trim();
-    if (!draft.image && !profile) { setCreateNote(t('create.needSomething'), 'bad'); return; }
+    const role = VA.roles.get(draft.kind);
+    if (role.needsInput && !draft.image && !profile) { setCreateNote(t('create.needSomething'), 'bad'); return; }
     setCreateNote('');
-    startReading({ image: draft.image, name: name, profile: profile, artistId: null, from: 'create' });
+    startReading({ kind: role.id, image: draft.image, name: name, profile: profile, artistId: null, from: 'create' });
   }
 
   /* ───────── Working out the character ───────── */
@@ -378,7 +404,7 @@
     return t('err.' + (known ? kind : 'refused'), { model: VA.agent.MODEL }) + quote(err.reason);
   }
 
-  /** input: { image, name, profile, artistId, from } */
+  /** input: { kind, image, name, profile, artistId, from } */
   function startReading(input) {
     if (sess) return;
     const key = vault.get();
@@ -387,7 +413,8 @@
     if (reading && reading.handle) { const old = reading.handle; reading = null; old.cancel(); }
 
     $('viewReading').classList.remove('failed');
-    $('readTitle').textContent = input.name ? t('read.titleNamed', { name: input.name }) : t('read.title');
+    $('readTitle').textContent = input.name ? t('read.titleNamed', { name: input.name }) : tr('read.title', input.kind);
+    setT($('rsLookText'), input.image ? 'read.s2' : 'read.s2plain');
     $('readNote').textContent = '';
     $('readFail').hidden = true;
     $('btnReadCancel').hidden = false;
@@ -403,6 +430,7 @@
     const mine = reading = { handle: null, input: input };
     const handle = mine.handle = VA.persona.read({
       apiKey: key,
+      kind: input.kind,
       name: input.name,
       profile: input.profile,
       image: input.image ? input.image.slice(input.image.indexOf(',') + 1) : '',
@@ -435,12 +463,12 @@
     else show('create');
   }
 
-  /** Store the artist that was worked out (a new one, or an existing one read again). */
+  /** Store the character that was worked out (a new one, or an existing one read again). */
   function keepArtist(input, sheet, thenEdit) {
     const now = Date.now();
     const existing = input.artistId ? store.artists.get(input.artistId) : null;
-    const artist = existing || { id: store.artists.newId(), createdAt: now, memories: [], calls: 0, voice: '' };
-    artist.name = sheet.name || t('artist.unnamed');
+    const artist = existing || { id: store.artists.newId(), kind: VA.roles.get(input.kind).id, createdAt: now, memories: [], calls: 0, voice: '' };
+    artist.name = sheet.name || tr('artist.unnamed', artist.kind);
     sheet.name = artist.name;
     artist.image = input.image || '';
     artist.profile = input.profile || '';
@@ -550,16 +578,31 @@
     if (c.reason === 'time') notes.push(t('after.timeUp', { n: VA.agent.MAX_MINUTES }));
     if (c.remembered === 1) notes.push(t('after.remembered1', { name: artist.name }));
     if (c.remembered > 1) notes.push(t('after.remembered', { name: artist.name, n: c.remembered }));
+    // What went into the notebook during the call: "2 schedule entries, 1 to-do".
+    const added = c.added || {};
+    const counts = ['event', 'task', 'note'].filter((k) => added[k] > 0)
+      .map((k) => (added[k] === 1 ? t('count.' + k + '1') : t('count.' + k, { n: added[k] })));
+    if (counts.length) notes.push(t('after.noted', { list: counts.join(', ') }));
+    if (c.changes > 0) notes.push(t('after.changes', { n: c.changes }));
     $('afterNote').textContent = notes.join(' ');
     $('afterNote').hidden = !notes.length;
     $('btnSaveTalk').hidden = !c.lines.length;
   }
 
-  /** Paints the open artist's page. False when that artist no longer exists. */
+  /** Paints the open character's page. False when that character no longer exists. */
   function renderArtist() {
     const artist = currentId ? store.artists.get(currentId) : null;
     if (!artist) { goHome(); return false; }
     const s = artist.sheet;
+    const role = roleOf(artist);
+    // A role with a notebook shows it first, with what is remembered right under it.
+    $('viewArtist').classList.toggle('has-book', !!role.notebook);
+    $('book').hidden = !role.notebook;
+    $('btnBookSave').hidden = !role.notebook;
+    if (role.notebook) VA.bookUI.render(artist);
+    $('sheet').insertBefore($('secMemory'), role.notebook ? $('secVoice') : $('sheetActions'));
+    setT($('aStoryTitle'), roleKey('artist.story', role.id));
+    setT($('aTopicsTitle'), roleKey('artist.topics', role.id));
     setPortrait($('aImg'), $('aInitial'), artist);
     $('btnTalkLabel').textContent = t('artist.talk', { name: artist.name });
     $('aRole').textContent = s.role;
@@ -629,22 +672,13 @@
     if (!yes) return;
     // The name stays as it is unless Gemini invented it the first time.
     const keepName = artist.sheet.nameSource === 'invented' ? '' : artist.name;
-    startReading({ image: artist.image, name: keepName, profile: artist.profile, artistId: artist.id, from: 'artist' });
+    startReading({ kind: roleOf(artist).id, image: artist.image, name: keepName, profile: artist.profile, artistId: artist.id, from: 'artist' });
   }
 
   function saveTalk() {
     const c = lastCall;
     if (!c || !c.lines.length) return;
-    const blob = new Blob([c.lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    // Letters and digits of any script, so a Thai or Japanese name survives.
-    const slug = String(c.name || '').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-+|-+$/g, '');
-    a.download = (slug || 'artist') + '-conversation.txt';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    ui.saveText(ui.slug(c.name, 'character') + '-conversation.txt', c.lines);
   }
 
   /* ───────── Editing ───────── */
@@ -674,7 +708,12 @@
     const artist = store.artists.get(currentId);
     if (!artist) return;
     const s = artist.sheet;
+    const kind = roleOf(artist).id;
     fillEditSelects(s);
+    $('editTitle').textContent = t('edit.title', { name: artist.name });
+    setT($('eRoleLabel'), roleKey('edit.role', kind));
+    setT($('eStoryLabel'), roleKey('edit.story', kind));
+    setT($('eTopicsLabel'), roleKey('edit.topics', kind));
     $('eName').value = artist.name;
     $('eRole').value = s.role;
     $('eTagline').value = s.tagline;
@@ -930,10 +969,13 @@
     const notes = [N.appHeading, N.aboutNotes, N.callLength(spoken(N, s.sessionMs))];
     const now = clockNow(N.dateLocale);
     const context = N.contextHeading + '\n' + N.context(now.date, now.time, now.zone);
-    const parts = [String(agent.persona || '').trim(), style.join('\n'), notes.join('\n'), context];
+    // The persona is written afresh for every connection, so that what was
+    // saved during the call (a memory, a notebook entry) is in it after a reconnect.
+    const persona = typeof agent.persona === 'function' ? agent.persona() : agent.persona;
+    const parts = [String(persona || '').trim(), style.join('\n'), notes.join('\n'), context];
     if (lostContext) {
       // The session could not be resumed, so the model starts blank: hand it
-      // the recent conversation or the artist greets the user all over again.
+      // the recent conversation or the character greets the user all over again.
       const recap = log.lines(14, true).join('\n');
       parts.push(N.recapHeading + '\n' +
         (s.clock ? N.remaining(spoken(N, Math.max(1000, s.clock.remaining))) + '\n' : '') + recap);
@@ -1093,19 +1135,87 @@
     s.live.sendText(note.text);
   }
 
-  /** Keep one lasting fact about the user with this artist. False when it was already known or could not be stored. */
+  /**
+   * Something was written down during the call: show it on the call screen for
+   * a moment, keep it in the transcript, and count it for the note after the call.
+   * verb: added | done | changed | removed. kind: event | task | note | fact.
+   */
+  function showNoted(s, verb, kind, item) {
+    const label = t('noted.' + verb + '.' + kind);
+    const what = kind === 'fact' ? String(item) : VA.bookUI.describe(kind, item);
+    if (verb === 'added' && kind !== 'fact') s.added[kind] = (s.added[kind] || 0) + 1;
+    else if (kind !== 'fact') s.changes++;
+    log.sys(label + ': ' + what);
+    const list = $('noted');
+    const li = el('li');
+    li.appendChild(icon('check'));
+    li.appendChild(el('span', '', label + ' · ' + what));
+    list.appendChild(li);
+    while (list.children.length > 3) list.firstChild.remove();
+    setTimeout(() => li.remove(), NOTED_MS);
+  }
+
+  /** Keep one lasting fact about the user with this character. Returns 'saved', 'known' (it was there already) or 'failed' (it could not be stored). */
   function rememberFact(s, fact) {
     const artist = store.artists.get(s.artistId);
-    if (!artist) return false;
+    if (!artist) return 'failed';
     const norm = (x) => String(x).toLowerCase().replace(/\s+/g, ' ').trim();
     const list = Array.isArray(artist.memories) ? artist.memories : [];
-    if (list.some((m) => norm(m.text) === norm(fact))) return false;
+    if (list.some((m) => norm(m.text) === norm(fact))) return 'known';
     list.push({ text: fact, at: Date.now() });
     while (list.length > VA.persona.MEMORY_MAX) list.shift();
     artist.memories = list;
-    if (!store.artists.save(artist)) return false;
+    if (!store.artists.save(artist)) return 'failed';
     s.newFacts++;
-    return true;
+    showNoted(s, 'added', 'fact', fact);
+    return 'saved';
+  }
+
+  // What a character may do with the notebook during a call (the names are those of VA.notebook).
+  const BOOK_OPS = ['addNote', 'addTask', 'completeTask', 'addEvent', 'changeEvent', 'removeEvent', 'agenda', 'search'];
+
+  /**
+   * One notebook operation for the character on the call. It works on the
+   * stored record, and what it changed is on disk before the character is told
+   * it was saved. Returns the notebook's own result (see notebook.js).
+   */
+  function bookOp(s, op, a, b) {
+    const artist = store.artists.get(s.artistId);
+    if (!artist || BOOK_OPS.indexOf(op) === -1) return { ok: false, why: 'other' };
+    const r = VA.notebook[op](artist, a, b) || { ok: false, why: 'other' };
+    if (r.ok && r.changed) {
+      artist.updatedAt = Date.now();
+      if (!store.artists.save(artist)) return { ok: false, why: 'storage' };
+      showNoted(s, r.verb, r.kind, r.item);
+      // An entry made for a few minutes from now was just talked about: no reminder for it.
+      if (r.kind === 'event') checkSoon(s, true);
+    }
+    return r;
+  }
+
+  /**
+   * Mention a schedule entry that starts within SOON_MIN minutes, once. With
+   * quiet set, entries inside that window are only marked as mentioned: at the
+   * start of a call the greeting has just covered the day.
+   */
+  function checkSoon(s, quiet) {
+    const N = s.agent.N;
+    if (!N.eventSoon || s.finished) return;
+    const artist = store.artists.get(s.artistId);
+    if (!artist) return;
+    const book = VA.notebook;
+    const now = new Date();
+    const minuteNow = now.getHours() * 60 + now.getMinutes();
+    book.todayOf(artist).events.forEach((e) => {
+      if (!e.time) return;
+      const mins = book.minutes(e.time) - minuteNow;
+      const mark = e.id + '@' + e.time;
+      if (mins < 0 || mins > SOON_MIN || s.reminded[mark]) return;
+      s.reminded[mark] = true;
+      if (quiet || s.ending || s.timeUp) return;
+      queueNotice(N.eventSoon(e.title, e.time, Math.max(1, mins)), 20000);
+      log.sys(t('call.reminded', { text: e.time + ' ' + e.title }));
+    });
   }
 
   async function runTool(s, fc, gen) {
@@ -1119,6 +1229,7 @@
         s.endTimer = setTimeout(() => { if (sess === s) finish(s.timeUp ? 'time' : 'goodbye'); }, 12000);
       },
       remember: (fact) => rememberFact(s, fact),
+      book: (op, a, b) => bookOp(s, op, a, b),
       note(text) { log.sys(String(text)); },
       say(text) { queueNotice(String(text), 8000); }
     };
@@ -1279,6 +1390,7 @@
     clearTimeout(s.hardStop);
     clearInterval(s.endPoll);
     clearInterval(s.pump);
+    clearInterval(s.soon);
     cancelAnimationFrame(s.raf);
     if (s.clock) s.clock.stop();
     // Whatever goes wrong while letting go of the line or the microphone, the
@@ -1311,8 +1423,9 @@
     }
     lastCall = {
       artistId: s.artistId, name: s.agent.name, reason: reason, message: message || '',
-      seconds: seconds, remembered: s.newFacts, lines: log.lines()
+      seconds: seconds, remembered: s.newFacts, added: s.added, changes: s.changes, lines: log.lines()
     };
+    $('noted').textContent = '';
     setPanels(false, false);
     openArtist(s.artistId);
   }
@@ -1331,7 +1444,7 @@
     if (!artist) return;
     lastCall = null;
     const failed = (message) => {
-      lastCall = { artistId: artist.id, name: artist.name, reason: 'error', message: message, seconds: 0, remembered: 0, lines: [] };
+      lastCall = { artistId: artist.id, name: artist.name, reason: 'error', message: message, seconds: 0, remembered: 0, added: {}, changes: 0, lines: [] };
       openArtist(artist.id);
     };
     const key = vault.get();
@@ -1347,6 +1460,7 @@
       conn: 'connecting', everOpen: false, heardAgent: false, finished: false, startedAt: 0,
       muted: false, micOpen: true, waiting: false, toolsRunning: 0, turnOpen: false,
       loud: 0, lastLoud: 0, notices: [], cancelled: new Set(), newFacts: 0,
+      added: {}, changes: 0, reminded: {},      // what was written down, and which entries were mentioned
       ending: false, timeUp: false, timeUpAt: 0, goodbyeAudio: false
     };
     s.clock = new SessionClock(sessionMs, {
@@ -1363,6 +1477,7 @@
     $('callName').textContent = artist.name;
     $('callRole').textContent = artist.sheet.role || artist.sheet.tagline || '';
     $('clock').textContent = clockText(0);
+    $('noted').textContent = '';
     log.begin({ you: t('call.you'), agent: artist.name, note: t('call.note') });
     setCaption('');
     setPanels(false, false);
@@ -1386,6 +1501,9 @@
     s.audio.onChunk = onMic;
     s.audio.onPlayback = () => renderCall();
     s.pump = setInterval(pumpNotices, 250);
+    // Entries that are about to start are covered by the greeting; later ones get a reminder.
+    checkSoon(s, true);
+    s.soon = setInterval(() => { if (sess === s && s.everOpen) checkSoon(s, false); }, 20000);
     s.raf = requestAnimationFrame(frame);
     if (navigator.wakeLock) {
       navigator.wakeLock.request('screen').then((lock) => {
@@ -1454,11 +1572,6 @@
   $('btnNeedKey').addEventListener('click', () => openKey('', false));
   $('btnSettings').addEventListener('click', openSettings);
 
-  // Confirm dialog (see confirmBox). "cancel" is the Escape key.
-  $('btnConfirmYes').addEventListener('click', () => { if (settleConfirm) settleConfirm(true); });
-  $('btnConfirmNo').addEventListener('click', () => { if (settleConfirm) settleConfirm(false); });
-  $('confirmDialog').addEventListener('cancel', () => { if (settleConfirm) settleConfirm(false); });
-
   // Key dialog
   $('btnKeyClose').addEventListener('click', () => { afterKey = null; $('keyDialog').close(); });
   $('keyDialog').addEventListener('cancel', () => { afterKey = null; });
@@ -1475,12 +1588,14 @@
   $('btnWipe').addEventListener('click', wipeAll);
 
   // Home
-  $('btnNew').addEventListener('click', openCreate);
-  $('btnNew2').addEventListener('click', openCreate);
-  $('btnSample').addEventListener('click', openSample);
+  $('btnNew').addEventListener('click', () => openCreate());
+  $('btnNew2').addEventListener('click', () => openCreate());
+  $('btnSample').addEventListener('click', () => openSample('secretary'));
+  $('btnSample2').addEventListener('click', () => openSample('artist'));
 
-  // New artist
+  // New character
   $('btnCreateBack').addEventListener('click', goHome);
+  $('btnCreateSample').addEventListener('click', fillSample);
   const drop = $('drop');
   drop.addEventListener('click', () => $('imageFile').click());
   drop.addEventListener('keydown', (e) => {
@@ -1512,10 +1627,10 @@
     reading = null;
     const existing = input.artistId ? store.artists.get(input.artistId) : null;
     if (existing) { openArtist(existing.id); openEdit(); return; }
-    keepArtist(input, VA.persona.manual({ name: input.name, uiLang: VA.i18n.lang, fallbackName: t('artist.unnamed') }), true);
+    keepArtist(input, VA.persona.manual({ name: input.name, uiLang: VA.i18n.lang, fallbackName: tr('artist.unnamed', input.kind) }), true);
   });
 
-  // One artist
+  // One character
   $('btnArtistBack').addEventListener('click', goHome);
   $('btnTalk').addEventListener('click', startCall);
   $('aVoice').addEventListener('change', changeVoice);
@@ -1556,6 +1671,8 @@
     if (reading && reading.handle) reading.handle.cancel();
   });
 
+  buildRolePicker();
+  setCreateKind(VA.roles.list()[0].id);
   VA.i18n.apply();
   renderHome();
   show('home');
@@ -1567,7 +1684,9 @@
     get view() { return app.dataset.view; },
     get current() { return currentId; },
     get lastCall() { return lastCall; },
+    get draft() { return draft; },
     transcript: () => log.lines(),
-    openArtist: openArtist
+    openArtist: openArtist,
+    checkSoon: () => { if (sess) checkSoon(sess, false); }
   };
 })();
